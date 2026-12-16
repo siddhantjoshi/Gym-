@@ -1,5 +1,5 @@
 /* Offline support: caches the app shell on first visit, then serves it from the cache. */
-var CACHE = "gym-log-v4";
+var CACHE = "gym-log-v6";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
