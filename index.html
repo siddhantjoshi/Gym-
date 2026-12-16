@@ -115,14 +115,20 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
 .analytics-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .chart { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
 .chart text { fill: var(--muted); font-family: var(--body); font-size: 11px; }
+.chart .sets-axis { fill: var(--accent); }
+.chart .reps-axis { fill: #e67700; }
+.chart .weight-axis { fill: #2f9e68; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .series { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .chart .point { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .reps-series { fill: none; stroke: #e67700; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart .reps-point { fill: #e67700; stroke: var(--card); stroke-width: 2; }
 .chart .weight-series { fill: none; stroke: #2f9e68; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .chart .weight-point { fill: #2f9e68; stroke: var(--card); stroke-width: 2; }
 .chart-legend { display: flex; justify-content: center; gap: 16px; margin: -4px 0 8px; color: var(--muted); font-size: 12px; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .chart-legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.chart-legend .reps-key { background: #e67700; }
 .chart-legend .weight-key { background: #2f9e68; }
 .analytics-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 0.5px solid var(--line); }
 .analytics-select { flex: 1; min-width: 0; }
@@ -191,11 +197,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
   </main>
   <section class="card analytics" aria-labelledby="analytics-title">
     <h2 id="analytics-title">Weekly progress</h2>
-    <p class="analytics-subtitle" id="analytics-subtitle">Total reps (reps × sets) · this week</p>
-    <svg class="chart" id="analytics-chart" viewBox="0 0 360 220" role="img" aria-label="Weekly exercise repetitions chart"></svg>
-    <p class="analytics-subtitle">Sets and highest weight · this week</p>
-    <svg class="chart" id="sets-weight-chart" viewBox="0 0 360 220" role="img" aria-label="Weekly exercise sets and weight chart"></svg>
-    <div class="chart-legend" aria-hidden="true"><span><i></i>Sets</span><span><i class="weight-key"></i>Highest kg</span></div>
+    <p class="analytics-subtitle" id="analytics-subtitle">Daily sets, total reps, and highest weight · this week</p>
+    <svg class="chart" id="analytics-chart" viewBox="0 0 410 240" role="img" aria-label="Weekly exercise sets, total reps, and weight chart"></svg>
+    <div class="chart-legend" aria-hidden="true"><span><i></i>Sets</span><span><i class="reps-key"></i>Total reps</span><span><i class="weight-key"></i>Highest kg</span></div>
     <div class="analytics-empty" id="analytics-empty">Log an exercise this week to see your progress.</div>
     <div class="analytics-foot">
       <label class="analytics-select">
@@ -207,10 +211,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
       </button>
     </div>
   </section>
-  <section class="card summary" id="weekly-summary" aria-labelledby="summary-title" hidden>
+  <section class="card summary" id="weekly-summary" aria-labelledby="summary-title">
     <div class="summary-title">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4M9 4V2h6v2"/></svg>
-      <h2 id="summary-title">Weekly trophy</h2>
+      <h2 id="summary-title">Weekly summary</h2>
     </div>
     <p class="summary-period" id="summary-period"></p>
     <div id="summary-content"></div>
@@ -231,12 +235,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
   var EQUIP = ["Bodyweight", "Dumbbell", "Barbell", "Machine", "Free weight"];
   var HINTS = ["Pull-ups", "Push-ups", "Bench press", "Squats", "Rows", "Curls"];
   var KEY = "gymlog:v2", THEME_KEY = "gymlog:theme", EXERCISE_KEY = "gymlog:exercise-names";
-  var SUMMARY_KEY = "gymlog:completed-week";
-  var exerciseNames = [], selectedExercise = "", completedWeek = null;
+  var exerciseNames = [], selectedExercise = "", summaryWeek = null;
 
   function pad(n) { return String(n).padStart(2, "0"); }
   function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function dateOffset(date, offset) { var result = new Date(date); result.setDate(result.getDate() + offset); return result; }
 
   /* Current Monday to Sunday. Only this week is kept, so the log resets each Monday. */
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -254,6 +256,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
   function blankDay() { return { exercises: [blankRow()], duration: "", calories: "", hr: "" }; }
   function day(key) { if (!days[key]) days[key] = blankDay(); return days[key]; }
   function logged(key) {
+    if (isFuture(key)) return false;
     var d = days[key]; if (!d) return false;
     return d.exercises.some(function (e) { return e.name.trim() !== ""; }) || d.duration !== "" || d.calories !== "" || d.hr !== "";
   }
@@ -270,26 +273,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     return d;
   }
 
-  /* Weekly workout entries stay on this device and older weeks are dropped; exercise names are stored separately. */
+  /* Current-week workout entries stay on this device; exercise names are stored separately. */
   function load() {
     try {
       var all = JSON.parse(localStorage.getItem(KEY) || "{}");
-      var previousWeek = DAYS.map(function (name, i) {
-        return { key: keyOf(dateOffset(today, -dow - 7 + i)), label: name + ", " + dateOffset(today, -dow - 7 + i).getDate() + " " + MON[dateOffset(today, -dow - 7 + i).getMonth()] };
-      });
-      var oldSummary = null;
-      try { oldSummary = JSON.parse(localStorage.getItem(SUMMARY_KEY) || "null"); }
-      catch (e) { setNote("The saved weekly summary couldn't be loaded."); }
-      if (oldSummary && oldSummary.start === previousWeek[0].key && oldSummary.days && typeof oldSummary.days === "object") completedWeek = oldSummary;
-      var archivedDays = {};
-      previousWeek.forEach(function (w) {
-        if (all[w.key]) archivedDays[w.key] = norm(all[w.key]);
-      });
-      if (Object.keys(archivedDays).length) {
-        completedWeek = { start: previousWeek[0].key, end: previousWeek[6].key, days: archivedDays };
-        try { localStorage.setItem(SUMMARY_KEY, JSON.stringify(completedWeek)); }
-        catch (e) { setNote("The completed week couldn't be saved for later."); }
-      }
       Object.keys(all).forEach(function (k) { if (weekKeys[k]) days[k] = norm(all[k]); });
     } catch (e) { setNote("Storage is blocked. Entries won't be kept."); }
   }
@@ -313,7 +300,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
       renderExerciseSuggestions();
     }
   }
-  function changed() { save(); renderStreak(); renderAnalytics(); syncAddButton(); }
+  function changed() { save(); renderStreak(); renderAnalytics(); renderWeeklySummary(); syncAddButton(); }
 
   function setNote(t) { document.getElementById("note").textContent = t || ""; }
 
@@ -341,26 +328,28 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     var match = str(value).match(/^(\d+)(?:-(\d+))?$/);
     return match ? { reps: Number(match[1]), sets: match[2] ? Number(match[2]) : 1 } : null;
   }
+  function weightNumber(value) {
+    var weight = str(value).trim();
+    return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(weight) ? Number(weight) : null;
+  }
   function weeklyExerciseData(name) {
     var key = exerciseKey(name);
     return week.map(function (w) {
+      if (isFuture(w.key)) return { label: w.day, total: 0, sets: 0, kg: null };
       var totalReps = 0, totalSets = 0, highestKg = null, found = false, d = days[w.key];
       if (d) d.exercises.forEach(function (e) {
         if (exerciseKey(e.name) !== key) return;
         var reps = repsTotal(e.reps);
         if (reps !== null) { totalReps += reps.reps * reps.sets; totalSets += reps.sets; found = true; }
-        var kg = parseFloat(e.kg);
-        if (Number.isFinite(kg) && kg > 0) highestKg = highestKg === null ? kg : Math.max(highestKg, kg);
+        var kg = weightNumber(e.kg);
+        if (kg !== null && kg > 0) highestKg = highestKg === null ? kg : Math.max(highestKg, kg);
       });
       return { label: w.day, total: found ? totalReps : 0, sets: found ? totalSets : 0, kg: highestKg };
     });
   }
-  function weeklyData(name) {
-    return weeklyExerciseData(name).map(function (value) { return { label: value.label, total: value.total }; });
-  }
-  function renderSetsWeightChart(name) {
-    var chart = document.getElementById("sets-weight-chart"); chart.innerHTML = "";
-    chart.setAttribute("aria-label", name + " sets and highest weight in kilograms by day this week");
+  function renderAnalyticsChart(name) {
+    var chart = document.getElementById("analytics-chart"); chart.innerHTML = "";
+    chart.setAttribute("aria-label", name + " sets, total reps, and highest weight by day this week");
     var ns = "http://www.w3.org/2000/svg";
     function add(tag, attrs, text) {
       var node = document.createElementNS(ns, tag);
@@ -369,68 +358,46 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
       chart.appendChild(node); return node;
     }
     var values = weeklyExerciseData(name);
-    var maxSets = Math.max(1, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.sets; })) / 2) * 2);
-    var maxKg = Math.max(1, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.kg || 0; })) / 5) * 5);
-    var left = 38, right = 322, top = 14, bottom = 180;
+    var maxSets = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.sets; })) / 4) * 4);
+    var maxReps = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.total; })) / 4) * 4);
+    var maxKg = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.kg || 0; })) / 4) * 4);
+    var left = 50, right = 250, top = 24, bottom = 188;
     for (var i = 0; i <= 4; i++) {
       var fraction = (4 - i) / 4, y = top + (bottom - top) * i / 4;
       add("line", { x1: left, y1: y, x2: right, y2: y, "class": "grid" });
-      add("text", { x: left - 6, y: y + 4, "text-anchor": "end" }, String(Math.round(maxSets * fraction)));
-      add("text", { x: right + 6, y: y + 4, "text-anchor": "start" }, String(Math.round(maxKg * fraction)));
-    }
-    var points = values.map(function (value, i) {
-      var x = left + (right - left) * i / (values.length - 1);
-      return {
-        x: x,
-        setsY: bottom - (bottom - top) * value.sets / maxSets,
-        kgY: value.kg === null ? null : bottom - (bottom - top) * value.kg / maxKg,
-        label: value.label
-      };
-    });
-    add("text", { x: left, y: 10, "text-anchor": "start" }, "Sets");
-    add("text", { x: right, y: 10, "text-anchor": "end" }, "kg");
-    add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.setsY; }).join(" "), "class": "series" });
-    var weightPoints = points.filter(function (p) { return p.kgY !== null; });
-    if (weightPoints.length) {
-      add("path", { d: weightPoints.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.kgY; }).join(" "), "class": "weight-series" });
-    }
-    points.forEach(function (p) {
-      add("circle", { cx: p.x, cy: p.setsY, r: 4, "class": "point" });
-      if (p.kgY !== null) add("circle", { cx: p.x, cy: p.kgY, r: 4, "class": "weight-point" });
-      add("text", { x: p.x, y: 205, "text-anchor": "middle" }, p.label);
-    });
-  }
-  function renderAnalyticsChart(name) {
-    var chart = document.getElementById("analytics-chart"); chart.innerHTML = "";
-    chart.setAttribute("aria-label", name + " total reps by day this week");
-    var ns = "http://www.w3.org/2000/svg";
-    function add(tag, attrs, text) {
-      var node = document.createElementNS(ns, tag);
-      Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
-      if (text !== undefined) node.textContent = text;
-      chart.appendChild(node); return node;
-    }
-    var values = weeklyData(name), max = Math.max.apply(null, values.map(function (v) { return v.total; }));
-    var axisMax = Math.max(5, Math.ceil(max / 5) * 5), left = 38, right = 350, top = 14, bottom = 180;
-    for (var i = 0; i <= 4; i++) {
-      var y = top + (bottom - top) * i / 4, tick = Math.round(axisMax * (4 - i) / 4);
-      add("line", { x1: left, y1: y, x2: right, y2: y, "class": "grid" });
-      add("text", { x: left - 6, y: y + 4, "text-anchor": "end" }, String(tick));
+      add("text", { x: left - 7, y: y + 4, "text-anchor": "end", "class": "sets-axis" }, String(Math.round(maxSets * fraction)));
+      add("text", { x: right + 8, y: y + 4, "text-anchor": "start", "class": "reps-axis" }, String(Math.round(maxReps * fraction)));
+      add("text", { x: 402, y: y + 4, "text-anchor": "end", "class": "weight-axis" }, String(Math.round(maxKg * fraction)));
     }
     var points = values.map(function (v, i) {
-      return { x: left + (right - left) * i / (values.length - 1), y: bottom - (bottom - top) * v.total / axisMax, label: v.label, total: v.total };
+      return {
+        x: left + (right - left) * i / (values.length - 1),
+        setsY: bottom - (bottom - top) * v.sets / maxSets,
+        repsY: bottom - (bottom - top) * v.total / maxReps,
+        kgY: v.kg === null ? null : bottom - (bottom - top) * v.kg / maxKg,
+        label: v.label
+      };
     });
-    add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.y; }).join(" "), "class": "series" });
-    points.forEach(function (p) {
-      add("circle", { cx: p.x, cy: p.y, r: 4, "class": "point" });
-      add("text", { x: p.x, y: 205, "text-anchor": "middle" }, p.label);
+    add("text", { x: left - 7, y: 14, "text-anchor": "end", "class": "sets-axis" }, "Sets");
+    add("text", { x: right + 8, y: 14, "text-anchor": "start", "class": "reps-axis" }, "Reps");
+    add("text", { x: 402, y: 14, "text-anchor": "end", "class": "weight-axis" }, "kg");
+    add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.setsY; }).join(" "), "class": "series" });
+    add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.repsY; }).join(" "), "class": "reps-series" });
+    var weightPoints = points.filter(function (p) { return p.kgY !== null; });
+    if (weightPoints.length) add("path", { d: weightPoints.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.kgY; }).join(" "), "class": "weight-series" });
+    points.forEach(function (p, i) {
+      add("circle", { cx: p.x, cy: p.setsY, r: 3.5, "class": "point", "aria-label": p.label + ": " + values[i].sets + " sets" });
+      add("circle", { cx: p.x, cy: p.repsY, r: 3.5, "class": "reps-point", "aria-label": p.label + ": " + values[i].total + " total reps" });
+      if (p.kgY !== null) add("circle", { cx: p.x, cy: p.kgY, r: 3.5, "class": "weight-point", "aria-label": p.label + ": " + values[i].kg + " kg" });
+      add("text", { x: p.x, y: 210, "text-anchor": "middle" }, p.label);
     });
   }
   function renderAnalytics() {
     var select = document.getElementById("analytics-exercise"), chart = document.getElementById("analytics-chart");
-    var setsChart = document.getElementById("sets-weight-chart"), legend = document.querySelector(".chart-legend");
+    var legend = document.querySelector(".chart-legend");
     var empty = document.getElementById("analytics-empty"), weeklyNames = [];
     week.forEach(function (w) {
+      if (isFuture(w.key)) return;
       var d = days[w.key]; if (!d) return;
       d.exercises.forEach(function (e) {
         var name = str(e.name).trim().replace(/\s+/g, " ");
@@ -443,22 +410,20 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     });
     if (!weeklyNames.length) {
       selectedExercise = ""; select.disabled = true; chart.hidden = true; empty.hidden = false;
-      setsChart.hidden = true; legend.hidden = true;
+      legend.hidden = true;
       document.getElementById("share-analytics").disabled = true;
       return;
     }
     if (!weeklyNames.some(function (name) { return name.toLowerCase() === selectedExercise.toLowerCase(); })) selectedExercise = weeklyNames[0];
     select.disabled = false; select.value = selectedExercise; chart.hidden = false; empty.hidden = true;
-    setsChart.hidden = false; legend.hidden = false;
+    legend.hidden = false;
     document.getElementById("share-analytics").disabled = false;
     renderAnalyticsChart(selectedExercise);
-    renderSetsWeightChart(selectedExercise);
   }
   function summaryDetails() {
-    if (!completedWeek || !completedWeek.days) return null;
     var exercises = [], heartRates = [], workoutDays = 0;
-    Object.keys(completedWeek.days).sort().forEach(function (key) {
-      var d = completedWeek.days[key], hasExercise = false;
+    Object.keys(summaryWeek.days).sort().forEach(function (key) {
+      var d = summaryWeek.days[key], hasExercise = false;
       d.exercises.forEach(function (entry) {
         var name = str(entry.name).trim().toUpperCase();
         if (!name) return;
@@ -469,19 +434,25 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
         if (parsed) {
           exercise.sessions += 1; exercise.sets += parsed.sets; exercise.reps += parsed.reps; exercise.entries += 1;
         }
-        var kg = parseFloat(entry.kg);
-        if (Number.isFinite(kg) && kg > 0) exercise.weights.push(kg);
+        var kg = weightNumber(entry.kg);
+        if (kg !== null && kg > 0) exercise.weights.push(kg);
       });
       if (hasExercise || d.duration !== "" || d.calories !== "" || d.hr !== "") workoutDays += 1;
       var hr = parseFloat(d.hr);
       if (Number.isFinite(hr) && hr > 0) heartRates.push(hr);
     });
-    if (!exercises.length && !heartRates.length) return null;
     return {
       exercises: exercises,
       workoutDays: workoutDays,
       averageHr: heartRates.length ? heartRates.reduce(function (sum, n) { return sum + n; }, 0) / heartRates.length : null
     };
+  }
+  function weekToDate() {
+    var daysToDate = {}, cutoff = keyOf(today);
+    week.forEach(function (w) {
+      if (w.key <= cutoff && days[w.key]) daysToDate[w.key] = days[w.key];
+    });
+    return { start: week[0].key, end: cutoff, days: daysToDate };
   }
   function formatDateKey(key) {
     var parts = key.split("-").map(Number), date = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -489,11 +460,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
   }
   function renderWeeklySummary() {
     var card = document.getElementById("weekly-summary"), content = document.getElementById("summary-content");
+    summaryWeek = weekToDate();
     var details = summaryDetails();
-    if (!details) { card.hidden = true; document.getElementById("summary-link").disabled = true; return; }
     card.hidden = false;
     document.getElementById("summary-link").disabled = false;
-    document.getElementById("summary-period").textContent = formatDateKey(completedWeek.start) + " – " + formatDateKey(completedWeek.end);
+    document.getElementById("summary-period").textContent = "Week so far · " + formatDateKey(summaryWeek.start) + " – " + formatDateKey(summaryWeek.end);
     content.innerHTML = "";
     var list = document.createElement("div"); list.className = "summary-list";
     details.exercises.forEach(function (exercise) {
@@ -510,7 +481,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     });
     if (details.exercises.length) content.appendChild(list);
     else {
-      var none = document.createElement("p"); none.className = "summary-empty"; none.textContent = "No exercises were logged this week."; content.appendChild(none);
+      var none = document.createElement("p"); none.className = "summary-empty"; none.textContent = "No exercises logged yet this week."; content.appendChild(none);
     }
     var heart = document.createElement("div"); heart.className = "summary-heart";
     var value = document.createElement("strong");
@@ -648,7 +619,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
   }
   function renderDay() {
     document.getElementById("future-note").hidden = !isFuture(selected);
-    renderRows(); renderStats(); renderStreak(); renderAnalytics();
+    renderRows(); renderStats(); renderStreak(); renderAnalytics(); renderWeeklySummary();
   }
 
   document.getElementById("add").addEventListener("click", function () {
@@ -755,90 +726,80 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     return cv;
   }
   function drawAnalyticsSnapshot() {
-    var W = 560, H = 560, S = 2, P = 32;
+    var W = 560, H = 380, S = 2, P = 32;
     var cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
     var ctx = cv.getContext("2d"); ctx.scale(S, S);
     var cCard = css("--card") || "#fff", cInk = css("--ink") || "#111", cMuted = css("--muted") || "#777";
-    var cLine = css("--line") || "#ddd", cAccent = css("--accent") || "#3b5bdb", cGreen = "#2f9e68";
+    var cLine = css("--line") || "#ddd", cAccent = css("--accent") || "#3b5bdb";
+    var cOrange = "#e67700", cGreen = "#2f9e68";
     ctx.fillStyle = cCard; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "left"; ctx.fillStyle = cInk; ctx.font = "600 26px 'Space Grotesk', Inter, system-ui, sans-serif";
     ctx.fillText("Weekly progress", P, 44);
     ctx.font = "500 18px Inter, system-ui, sans-serif"; ctx.fillText(fit(ctx, selectedExercise, W - P * 2), P, 74);
-    ctx.fillStyle = cMuted; ctx.font = "400 13px Inter, system-ui, sans-serif"; ctx.fillText("Total reps (reps × sets)", P, 96);
-    var values = weeklyData(selectedExercise), max = Math.max.apply(null, values.map(function (v) { return v.total; }));
-    var axisMax = Math.max(5, Math.ceil(max / 5) * 5), left = P + 24, right = W - P, top = 120, bottom = 245;
+    ctx.fillStyle = cMuted; ctx.font = "400 13px Inter, system-ui, sans-serif";
+    ctx.fillText("Daily sets, total reps, and highest weight", P, 96);
+    var values = weeklyExerciseData(selectedExercise);
+    var maxSets = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.sets; })) / 4) * 4);
+    var maxReps = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.total; })) / 4) * 4);
+    var maxKg = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.kg || 0; })) / 4) * 4);
+    var left = 78, right = 320, top = 130, bottom = 286;
     for (var i = 0; i <= 4; i++) {
-      var y = top + (bottom - top) * i / 4, tick = Math.round(axisMax * (4 - i) / 4);
+      var fraction = (4 - i) / 4, y = top + (bottom - top) * i / 4;
       ctx.strokeStyle = cLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
-      ctx.fillStyle = cMuted; ctx.font = "400 12px Inter, system-ui, sans-serif"; ctx.textAlign = "right";
-      ctx.fillText(String(tick), left - 8, y + 4);
+      ctx.font = "400 11px Inter, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = cAccent;
+      ctx.fillText(String(Math.round(maxSets * fraction)), left - 8, y + 4);
+      ctx.textAlign = "left"; ctx.fillStyle = cOrange;
+      ctx.fillText(String(Math.round(maxReps * fraction)), right + 8, y + 4);
+      ctx.textAlign = "right"; ctx.fillStyle = cGreen;
+      ctx.fillText(String(Math.round(maxKg * fraction)), W - P, y + 4);
     }
+    ctx.font = "500 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "right"; ctx.fillStyle = cAccent; ctx.fillText("Sets", left - 8, 118);
+    ctx.textAlign = "left"; ctx.fillStyle = cOrange; ctx.fillText("Reps", right + 8, 118);
+    ctx.textAlign = "right"; ctx.fillStyle = cGreen; ctx.fillText("kg", W - P, 118);
     var points = values.map(function (v, i) {
-      return { x: left + (right - left) * i / (values.length - 1), y: bottom - (bottom - top) * v.total / axisMax, label: v.label };
-    });
-    ctx.strokeStyle = cAccent; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
-    points.forEach(function (point, i) { if (i) ctx.lineTo(point.x, point.y); else ctx.moveTo(point.x, point.y); });
-    ctx.stroke();
-    points.forEach(function (point) {
-      ctx.beginPath(); ctx.arc(point.x, point.y, 4, 0, Math.PI * 2); ctx.fillStyle = cAccent; ctx.fill();
-      ctx.fillStyle = cMuted; ctx.font = "400 12px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(point.label, point.x, 268);
-    });
-    ctx.textAlign = "left"; ctx.fillStyle = cInk; ctx.font = "600 18px 'Space Grotesk', Inter, system-ui, sans-serif";
-    ctx.fillText("Sets and highest weight", P, 315);
-    ctx.fillStyle = cMuted; ctx.font = "400 12px Inter, system-ui, sans-serif";
-    ctx.fillText("Sets", P, 338); ctx.textAlign = "right"; ctx.fillText("kg", W - P, 338);
-    var measures = weeklyExerciseData(selectedExercise);
-    var maxSets = Math.max(1, Math.ceil(Math.max.apply(null, measures.map(function (v) { return v.sets; })) / 2) * 2);
-    var maxKg = Math.max(1, Math.ceil(Math.max.apply(null, measures.map(function (v) { return v.kg || 0; })) / 5) * 5);
-    var chartTop = 350, chartBottom = 472, setsLeft = P + 24, setsRight = W - P - 24;
-    for (var j = 0; j <= 4; j++) {
-      var ratio = (4 - j) / 4, gy = chartTop + (chartBottom - chartTop) * j / 4;
-      ctx.strokeStyle = cLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(setsLeft, gy); ctx.lineTo(setsRight, gy); ctx.stroke();
-      ctx.fillStyle = cMuted; ctx.textAlign = "right";
-      ctx.fillText(String(Math.round(maxSets * ratio)), setsLeft - 7, gy + 4);
-      ctx.textAlign = "left"; ctx.fillText(String(Math.round(maxKg * ratio)), setsRight + 7, gy + 4);
-    }
-    var measurePoints = measures.map(function (value, i) {
       return {
-        x: setsLeft + (setsRight - setsLeft) * i / (measures.length - 1),
-        setsY: chartBottom - (chartBottom - chartTop) * value.sets / maxSets,
-        kgY: value.kg === null ? null : chartBottom - (chartBottom - chartTop) * value.kg / maxKg,
-        label: value.label
+        x: left + (right - left) * i / (values.length - 1),
+        setsY: bottom - (bottom - top) * v.sets / maxSets,
+        repsY: bottom - (bottom - top) * v.total / maxReps,
+        kgY: v.kg === null ? null : bottom - (bottom - top) * v.kg / maxKg,
+        label: v.label
       };
     });
-    ctx.strokeStyle = cAccent; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
-    measurePoints.forEach(function (point, i) { if (i) ctx.lineTo(point.x, point.setsY); else ctx.moveTo(point.x, point.setsY); });
-    ctx.stroke();
-    var weightPoints = measurePoints.filter(function (point) { return point.kgY !== null; });
-    if (weightPoints.length) {
-      ctx.strokeStyle = cGreen; ctx.beginPath();
-      weightPoints.forEach(function (point, i) { if (i) ctx.lineTo(point.x, point.kgY); else ctx.moveTo(point.x, point.kgY); });
+    function drawSeries(key, color) {
+      var series = points.filter(function (point) { return point[key] !== null; });
+      if (!series.length) return;
+      ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
+      series.forEach(function (point, i) { if (i) ctx.lineTo(point.x, point[key]); else ctx.moveTo(point.x, point[key]); });
       ctx.stroke();
+      series.forEach(function (point) {
+        ctx.beginPath(); ctx.arc(point.x, point[key], 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      });
     }
-    measurePoints.forEach(function (point) {
-      ctx.beginPath(); ctx.arc(point.x, point.setsY, 4, 0, Math.PI * 2); ctx.fillStyle = cAccent; ctx.fill();
-      if (point.kgY !== null) { ctx.beginPath(); ctx.arc(point.x, point.kgY, 4, 0, Math.PI * 2); ctx.fillStyle = cGreen; ctx.fill(); }
-      ctx.fillStyle = cMuted; ctx.textAlign = "center"; ctx.fillText(point.label, point.x, 498);
+    drawSeries("setsY", cAccent); drawSeries("repsY", cOrange); drawSeries("kgY", cGreen);
+    points.forEach(function (point) {
+      ctx.fillStyle = cMuted; ctx.font = "400 11px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(point.label, point.x, 306);
     });
-    ctx.textAlign = "left"; ctx.fillStyle = cMuted;
-    ctx.fillText("● Sets", P, 525); ctx.fillStyle = cGreen; ctx.fillText("● Highest kg", P + 80, 525);
+    ctx.textAlign = "left"; ctx.font = "400 12px Inter, system-ui, sans-serif";
+    ctx.fillStyle = cAccent; ctx.fillText("● Sets", P, 340);
+    ctx.fillStyle = cOrange; ctx.fillText("● Total reps", P + 80, 340);
+    ctx.fillStyle = cGreen; ctx.fillText("● Highest kg", P + 190, 340);
     ctx.textAlign = "left"; ctx.fillStyle = cMuted; ctx.font = "400 12px Inter, system-ui, sans-serif";
-    ctx.fillText(week[0].label + " – " + week[6].label, P, 546);
+    ctx.fillText(formatDateKey(week[0].key) + " – " + formatDateKey(week[6].key), P, 365);
     return cv;
   }
   function drawSummarySnapshot() {
     var details = summaryDetails();
-    if (!details) return null;
     var W = 560, P = 32, S = 2, H = 180 + Math.max(details.exercises.length, 1) * 58;
     var cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
     var ctx = cv.getContext("2d"); ctx.scale(S, S);
     var cCard = css("--card") || "#fff", cInk = css("--ink") || "#111", cMuted = css("--muted") || "#777", cChip = css("--chip") || "#eee";
     ctx.fillStyle = cCard; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = cInk; ctx.font = "600 26px 'Space Grotesk', Inter, system-ui, sans-serif";
-    ctx.fillText("Weekly trophy", P, 42);
+    ctx.fillText("Weekly summary", P, 42);
     ctx.fillStyle = cMuted; ctx.font = "400 14px Inter, system-ui, sans-serif";
-    ctx.fillText(formatDateKey(completedWeek.start) + " – " + formatDateKey(completedWeek.end), P, 68);
+    ctx.fillText(formatDateKey(summaryWeek.start) + " – " + formatDateKey(summaryWeek.end), P, 68);
     var y = 88;
     details.exercises.forEach(function (exercise) {
       var avgSets = exercise.entries ? (exercise.sets / exercise.entries).toFixed(1) : "—";
@@ -880,8 +841,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     downloadCanvas(drawAnalyticsSnapshot(), "gym-analytics-" + selected + ".png", "Analytics image downloaded.");
   });
   document.getElementById("share-summary").addEventListener("click", function () {
-    if (!summaryDetails()) return;
-    downloadCanvas(drawSummarySnapshot(), "gym-summary-" + completedWeek.start + ".png", "Weekly summary downloaded.");
+    downloadCanvas(drawSummarySnapshot(), "gym-summary-" + summaryWeek.start + "-through-" + summaryWeek.end + ".png", "Weekly summary downloaded.");
   });
 
   /* Start */
