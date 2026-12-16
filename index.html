@@ -361,13 +361,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     var maxSets = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.sets; })) / 4) * 4);
     var maxReps = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.total; })) / 4) * 4);
     var maxKg = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.kg || 0; })) / 4) * 4);
-    var left = 50, right = 250, top = 24, bottom = 188;
+    var left = 50, right = 330, top = 24, bottom = 188;
     for (var i = 0; i <= 4; i++) {
       var fraction = (4 - i) / 4, y = top + (bottom - top) * i / 4;
       add("line", { x1: left, y1: y, x2: right, y2: y, "class": "grid" });
       add("text", { x: left - 7, y: y + 4, "text-anchor": "end", "class": "sets-axis" }, String(Math.round(maxSets * fraction)));
       add("text", { x: right + 8, y: y + 4, "text-anchor": "start", "class": "reps-axis" }, String(Math.round(maxReps * fraction)));
-      add("text", { x: 402, y: y + 4, "text-anchor": "end", "class": "weight-axis" }, String(Math.round(maxKg * fraction)));
+      add("text", { x: 406, y: y + 4, "text-anchor": "end", "class": "weight-axis" }, String(Math.round(maxKg * fraction)));
     }
     var points = values.map(function (v, i) {
       return {
@@ -379,8 +379,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
       };
     });
     add("text", { x: left - 7, y: 14, "text-anchor": "end", "class": "sets-axis" }, "Sets");
-    add("text", { x: right + 8, y: 14, "text-anchor": "start", "class": "reps-axis" }, "Reps");
-    add("text", { x: 402, y: 14, "text-anchor": "end", "class": "weight-axis" }, "kg");
+    add("text", { x: right + 8, y: 14, "text-anchor": "start", "class": "reps-axis" }, "Total reps");
+    add("text", { x: 406, y: 14, "text-anchor": "end", "class": "weight-axis" }, "kg");
     add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.setsY; }).join(" "), "class": "series" });
     add("path", { d: points.map(function (p, i) { return (i ? "L" : "M") + p.x + " " + p.repsY; }).join(" "), "class": "reps-series" });
     var weightPoints = points.filter(function (p) { return p.kgY !== null; });
@@ -742,7 +742,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     var maxSets = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.sets; })) / 4) * 4);
     var maxReps = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.total; })) / 4) * 4);
     var maxKg = Math.max(4, Math.ceil(Math.max.apply(null, values.map(function (v) { return v.kg || 0; })) / 4) * 4);
-    var left = 78, right = 320, top = 130, bottom = 286;
+    var left = 78, right = 440, top = 130, bottom = 286;
     for (var i = 0; i <= 4; i++) {
       var fraction = (4 - i) / 4, y = top + (bottom - top) * i / 4;
       ctx.strokeStyle = cLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
@@ -755,7 +755,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
     }
     ctx.font = "500 11px Inter, system-ui, sans-serif";
     ctx.textAlign = "right"; ctx.fillStyle = cAccent; ctx.fillText("Sets", left - 8, 118);
-    ctx.textAlign = "left"; ctx.fillStyle = cOrange; ctx.fillText("Reps", right + 8, 118);
+    ctx.textAlign = "left"; ctx.fillStyle = cOrange; ctx.fillText("Total reps", right + 8, 118);
     ctx.textAlign = "right"; ctx.fillStyle = cGreen; ctx.fillText("kg", W - P, 118);
     var points = values.map(function (v, i) {
       return {
