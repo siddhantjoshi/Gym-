@@ -1,7 +1,6 @@
 /* Gym Log: versioned, atomic offline application shell. */
 const CACHE_PREFIX = "gym-log-";
-const SHELL_CACHE = "gym-log-v13";
-const FONT_CACHE = "gym-log-fonts-v13";
+const SHELL_CACHE = "gym-log-v14";
 const SHELL = ["./", "./index.html", "./app.js", "./exercises.json", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
 const SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));
@@ -16,7 +15,7 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== FONT_CACHE)
+    keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE)
       .map(key => caches.delete(key))
   )).then(() => self.clients.claim()));
 });
@@ -48,19 +47,6 @@ async function navigationResponse(request) {
   }
 }
 
-async function fontResponse(request) {
-  const cache = await caches.open(FONT_CACHE);
-  const cached = await cache.match(request);
-  if (cached) return cached;
-  try {
-    const response = await fetch(request);
-    if (response.ok || response.type === "opaque") {
-      try { await cache.put(request, response.clone()); } catch (_) { /* Font caching is optional. */ }
-    }
-    return response;
-  } catch (_) { return Response.error(); }
-}
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -75,7 +61,5 @@ self.addEventListener("fetch", event => {
     } else if (SHELL_URLS.has(canonical.href)) {
       event.respondWith(shellResponse(request));
     }
-  } else if (url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com") {
-    event.respondWith(fontResponse(request));
   }
 });
