@@ -1,36 +1,81 @@
-/* Offline support: caches the app shell on first visit, then serves it from the cache. */
-var CACHE = "gym-log-v8";
-var SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
+/* Gym Log: versioned, atomic offline application shell. */
+const CACHE_PREFIX = "gym-log-";
+const SHELL_CACHE = "gym-log-v11";
+const FONT_CACHE = "gym-log-fonts-v11";
+const SHELL = ["./", "./index.html", "./app.js", "./exercises.json", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
+const SCOPE = new URL(self.registration.scope);
+const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));
 
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+self.addEventListener("install", event => {
+  // Reload assets at install so a new worker cannot precache an outdated HTTP response.
+  event.waitUntil(caches.open(SHELL_CACHE).then(cache =>
+    cache.addAll(SHELL.map(path => new Request(new URL(path, SCOPE), {cache: "reload"})))
+  ));
+  // Allow the existing worker to finish serving its currently open clients.
 });
 
-self.addEventListener("activate", function (e) {
-  e.waitUntil(
-    caches.keys()
-      .then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
-      .then(function () { return self.clients.claim(); })
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== FONT_CACHE)
+      .map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
 
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
-  var url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) {
-    /* Google Fonts: use the cache when offline, otherwise fetch and store it. */
-    e.respondWith(caches.match(e.request).then(function (hit) {
-      return hit || fetch(e.request).then(function (res) {
-        var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); return res;
-      }).catch(function () { return hit; });
-    }));
-    return;
+async function shellResponse(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  const key = url.href;
+  const cached = await cache.match(key);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) {
+    try { await cache.put(key, response.clone()); } catch (_) { /* Still return the network response. */ }
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-    if (hit) return hit;
-    return fetch(e.request).then(function (res) {
-      if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
-      return res;
-    }).catch(function () { return caches.match("./index.html"); });
-  }));
+  return response;
+}
+
+async function navigationResponse(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  // The app shell and application script are versioned together.
+  const app = await cache.match(new URL("./index.html", SCOPE).href);
+  if (app) return app;
+  try { return await fetch(request); } catch (_) {
+    return new Response("Gym Log is unavailable offline. Open it once while connected.", {
+      status: 503, headers: {"Content-Type": "text/plain; charset=utf-8"}
+    });
+  }
+}
+
+async function fontResponse(request) {
+  const cache = await caches.open(FONT_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response.ok || response.type === "opaque") {
+      try { await cache.put(request, response.clone()); } catch (_) { /* Font caching is optional. */ }
+    }
+    return response;
+  } catch (_) { return Response.error(); }
+}
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE.pathname)) {
+    const canonical = new URL(url.href);
+    canonical.search = "";
+    canonical.hash = "";
+    // HTML fallback is restricted to actual app navigations, not JS/JSON/image requests.
+    if (request.mode === "navigate" && (canonical.href === SCOPE.href || canonical.href === new URL("./index.html", SCOPE).href)) {
+      event.respondWith(navigationResponse(request));
+    } else if (SHELL_URLS.has(canonical.href)) {
+      event.respondWith(shellResponse(request));
+    }
+  } else if (url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com") {
+    event.respondWith(fontResponse(request));
+  }
 });
