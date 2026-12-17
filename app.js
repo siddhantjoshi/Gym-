@@ -41,7 +41,14 @@
     function normalizeText(value) { return text(value).trim().replace(/\s+/g, " "); }
     function text(value) { return value === undefined || value === null ? "" : String(value); }
     function nameKey(value) { return normalizeText(value).toLocaleLowerCase(); }
-    function equipmentKey(value) { return normalizeText(value).toLocaleLowerCase(); }
+    function equipmentKey(value) {
+        var key = normalizeText(value).toLocaleLowerCase();
+        return ({ dumbbells: "dumbbell", barbells: "barbell", machines: "machine", cables: "cable", kettlebells: "kettlebell", "body weight": "bodyweight", "resistance bands": "resistance band" })[key] || key;
+    }
+    function canonicalEquipment(value) {
+        var key = equipmentKey(value);
+        return ["Bodyweight", "Dumbbell", "Barbell", "Machine", "Cable", "Kettlebell", "Resistance Band", "Other"].find(function (x) { return equipmentKey(x) === key; }) || normalizeText(value);
+    }
     function isBodyweight(equipment) { return equipmentKey(equipment) === "bodyweight"; }
     function numeric(value, allowDecimal) {
         var raw = text(value).trim();
@@ -94,7 +101,7 @@
     }
     function normalizeExercise(raw, date, index, legacy) {
         raw = raw && typeof raw === "object" ? raw : {};
-        var equipment = normalizeText(raw.equipment || raw.equip || "Bodyweight") || "Bodyweight";
+        var equipment = canonicalEquipment(raw.equipment || raw.equip || "Bodyweight") || "Bodyweight";
         var result = {
             id: text(raw.id) || "legacy-" + date + "-" + index,
             name: normalizeText(raw.name),
@@ -402,8 +409,9 @@
     function summaryGroups(records) {
         var groups = {};
         records.forEach(function (record) {
-            var key = JSON.stringify([nameKey(record.exercise.name), equipmentKey(record.exercise.equipment)]);
-            if (!groups[key]) groups[key] = { name: record.exercise.name, equipment: record.exercise.equipment, entries: [] };
+            var canonical = canonicalName(record.exercise.name);
+            var key = JSON.stringify([nameKey(canonical), equipmentKey(record.exercise.equipment)]);
+            if (!groups[key]) groups[key] = { name: canonical, equipment: record.exercise.equipment, entries: [] };
             groups[key].entries.push(record);
         });
         return Object.keys(groups).map(function (key) {
@@ -443,17 +451,65 @@
         btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
         return dark;
     }
+    function qualifiedExercise(value) {
+        var q = searchText(value);
+        var qualifiers = [["resistance band", "Resistance Band"], ["resistance bands", "Resistance Band"], ["bodyweight", "Bodyweight"], ["body weight", "Bodyweight"], ["dumbbell", "Dumbbell"], ["dumbbells", "Dumbbell"], ["db", "Dumbbell"], ["barbell", "Barbell"], ["barbells", "Barbell"], ["machine", "Machine"], ["cable", "Cable"], ["kettlebell", "Kettlebell"], ["kb", "Kettlebell"]];
+        for (var i = 0; i < qualifiers.length; i++) {
+            var term = qualifiers[i][0], base = "";
+            if (q.indexOf(term + " ") === 0) base = q.slice(term.length + 1);
+            else if (q.endsWith(" " + term)) base = q.slice(0, -term.length - 1);
+            if (!base) continue;
+            var candidates = catalogue.filter(function (c) { return searchText(c.canonicalName || c.name) === base || searchText(c.name) === base || c.aliases.some(function (alias) { return searchText(alias) === base; }); });
+            var names = Array.from(new Set(candidates.map(function (c) { return c.canonicalName || c.name; })));
+            if (names.length === 1) return { name: names[0], equipmentTypes: [qualifiers[i][1]] };
+        }
+        return null;
+    }
+    function canonicalName(value) {
+        var name = normalizeText(value), key = searchText(name);
+        if (!key) return name;
+        var exact = catalogue.find(function (c) { return searchText(c.name) === key; });
+        if (exact) return exact.canonicalName || exact.name;
+        var canonical = catalogue.find(function (c) { return searchText(c.canonicalName || c.name) === key; });
+        if (canonical) return canonical.canonicalName || canonical.name;
+        var aliases = catalogue.filter(function (c) { return c.aliases.some(function (a) { return searchText(a) === key; }); });
+        var names = Array.from(new Set(aliases.map(function (c) { return c.canonicalName || c.name; })));
+        var qualified = qualifiedExercise(name);
+        return names.length === 1 ? names[0] : qualified ? qualified.name : name;
+    }
+    function catalogueMatches(query) {
+        var q = searchText(query);
+        if (!q) return [];
+        return catalogue.map(function (c, i) {
+            var score = rankCandidate(c, q);
+            // Prefer a specific equipment-qualified alias over a generic canonical label.
+            var canonicalScore = rankCandidate({ name: c.canonicalName || c.name }, q);
+            return { candidate: { name: c.canonicalName || c.name, equipmentTypes: c.equipmentTypes, sourceName: c.name }, score: Math.min(score, canonicalScore + .25), index: i };
+        }).filter(function (x) { return Number.isFinite(x.score); }).sort(function (a, b) { return a.score - b.score || a.index - b.index; });
+    }
+    function exactCandidate(query) {
+        var matches = catalogueMatches(query);
+        if (matches.length && matches[0].score === 0) return matches[0].candidate;
+        return qualifiedExercise(query) || (matches.length && matches[0].score <= .25 ? matches[0].candidate : null);
+    }
     function matchesFor(query) {
         var q = searchText(query);
         if (!q) return [];
-        var all = catalogue.slice();
+        var ranked = catalogueMatches(query), seen = new Set();
+        var qualified = qualifiedExercise(query); if (qualified && !ranked.some(function (x) { return x.score === 0 && nameKey(x.candidate.name) === nameKey(qualified.name); })) ranked.unshift({ candidate: qualified, score: -1, index: -1 });
         exerciseNames.forEach(function (name) {
-            if (!all.some(function (x) { return nameKey(x.name) === nameKey(name); })) all.push({ name: name, aliases: [], equipmentTypes: [] });
+            if (canonicalName(name) !== normalizeText(name) || catalogue.some(function (c) { return nameKey(c.canonicalName || c.name) === nameKey(name); })) return;
+            var score = rankCandidate({ name: name }, q);
+            if (Number.isFinite(score)) ranked.push({ candidate: { name: name, equipmentTypes: [] }, score: score, index: catalogue.length });
         });
-        return all.map(function (candidate) { return { candidate: candidate, score: rankCandidate(candidate, q) }; })
-            .filter(function (x) { return Number.isFinite(x.score); })
-            .sort(function (a, b) { return a.score - b.score || a.candidate.name.localeCompare(b.candidate.name); })
-            .slice(0, 5).map(function (x) { return x.candidate; });
+        return ranked.sort(function (a, b) { return a.score - b.score || a.index - b.index; }).filter(function (x) {
+            var key = nameKey(x.candidate.name); if (seen.has(key)) return false; seen.add(key); return true;
+        }).slice(0, 5).map(function (x) { return x.candidate; });
+    }
+    function applyExerciseChoice(exercise, candidate) {
+        exercise.name = candidate.name;
+        // A deliberate new selection replaces the stale, previously selected equipment.
+        exercise.equipment = canonicalEquipment(candidate.equipmentTypes[0] || "Bodyweight");
     }
     function loadCatalogue() {
         fetch("./exercises.json").then(function (r) { if (!r.ok) throw Error(); return r.json(); })
@@ -462,6 +518,8 @@
                 catalogue = data.exercises.filter(function (x) { return x && typeof x.name === "string" && Array.isArray(x.aliases) && Array.isArray(x.equipmentTypes); });
                 var active = document.activeElement;
                 if (active && active.classList.contains("exercise-name")) active.dispatchEvent(new Event("refresh-suggestions"));
+                else if (!active || !active.closest || !active.closest("#exercise-list")) renderDay();
+                renderChart(); if ($("#summary-dialog").open) renderSummary();
             }).catch(function () { setStatus("Exercise suggestions unavailable. You can still type a name.", "error"); });
     }
     function field(title, control, spoken) {
@@ -484,7 +542,6 @@
     var equipmentTypes = ["Bodyweight", "Dumbbell", "Barbell", "Machine", "Cable", "Kettlebell", "Resistance Band", "Other"];
     function equipmentOptions(exercise, select) {
         var values = equipmentTypes.concat(exercise.equipment ? [exercise.equipment] : []);
-        catalogue.forEach(function (x) { if (nameKey(x.name) === nameKey(exercise.name)) values = values.concat(x.equipmentTypes); });
         values = values.filter(function (x, i, a) { return a.indexOf(x) === i; });
         options(select, values, exercise.equipment);
     }
@@ -503,7 +560,7 @@
         return exercise.sets.some(function (s) { return s.reps !== exercise.sets[0].reps || s.kg !== exercise.sets[0].kg; });
     }
     function attachSuggestions(control, menu, exercise, equipment, kg) {
-        var candidates = [], active = -1;
+        var candidates = [], active = -1, edited = false;
         function close() { menu.hidden = true; control.setAttribute("aria-expanded", "false"); control.removeAttribute("aria-activedescendant"); active = -1; }
         function highlight(i) {
             active = i; Array.from(menu.children).forEach(function (n, j) { n.setAttribute("aria-selected", String(j === i)); });
@@ -511,25 +568,37 @@
             else control.removeAttribute("aria-activedescendant");
         }
         function choose(candidate) {
-            exercise.name = candidate.name; control.value = candidate.name;
-            if (!varying(exercise) && isBodyweight(exercise.equipment) && candidate.equipmentTypes.length === 1 && !exercise.sets.some(function (s) { return s.kg !== ""; })) {
-                exercise.equipment = candidate.equipmentTypes[0]; equipmentOptions(exercise, equipment); kg.disabled = isBodyweight(exercise.equipment);
-            }
+            applyExerciseChoice(exercise, candidate);
+            control.value = exercise.name; edited = false;
+            equipmentOptions(exercise, equipment); kg.disabled = isBodyweight(exercise.equipment);
             rememberNames([exercise]); close(); commit();
         }
         function show() {
             candidates = matchesFor(control.value);
             menu.replaceChildren();
             candidates.forEach(function (c, i) {
-                var li = element("li", null, c.name); li.id = menu.id + "-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+                var li = element("li", null, c.name);
+                if (c.equipmentTypes.length) li.append(element("small", "suggestion-equipment", c.equipmentTypes[0]));
+                li.id = menu.id + "-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
                 li.addEventListener("pointerdown", function (e) { e.preventDefault(); }); li.addEventListener("click", function () { choose(c); }); menu.append(li);
             });
             active = -1; menu.hidden = !candidates.length; control.setAttribute("aria-expanded", String(!menu.hidden)); control.removeAttribute("aria-activedescendant");
         }
-        control.addEventListener("input", function () { exercise.name = control.value; commit(); show(); });
+        control.addEventListener("input", function () {
+            edited = true; exercise.name = control.value;
+            if (!normalizeText(control.value)) { exercise.equipment = "Bodyweight"; equipmentOptions(exercise, equipment); kg.disabled = true; }
+            commit(); show();
+        });
         control.addEventListener("refresh-suggestions", show);
         control.addEventListener("focus", show);
-        control.addEventListener("blur", function () { close(); exercise.name = normalizeText(control.value); control.value = exercise.name; rememberNames([exercise]); commit(); });
+        control.addEventListener("blur", function () {
+            close();
+            if (!edited) return;
+            var candidate = exactCandidate(control.value);
+            if (candidate) { choose(candidate); return; }
+            exercise.name = normalizeText(control.value); control.value = exercise.name;
+            edited = false; rememberNames([exercise]); commit();
+        });
         control.addEventListener("keydown", function (e) {
             if (e.key === "Escape") { close(); return; }
             if (!candidates.length || menu.hidden) return;
@@ -540,7 +609,7 @@
     function renderRow(exercise, index, day) {
         var row = element("section", "exercise-row"); row.setAttribute("aria-label", "Exercise " + (index + 1));
         var nameRow = element("div", "exercise-name-row"), nameWrap = element("div", "exercise-name-field");
-        var name = input(exercise.name, "text", "Exercise name"); name.className = "exercise-name"; name.autocomplete = "off"; name.setAttribute("aria-label", "Exercise " + (index + 1) + " name");
+        var name = input(canonicalName(exercise.name), "text", "Exercise name"); name.className = "exercise-name"; name.autocomplete = "off"; name.setAttribute("aria-label", "Exercise " + (index + 1) + " name");
         name.setAttribute("role", "combobox"); name.setAttribute("aria-autocomplete", "list"); name.setAttribute("aria-expanded", "false");
         var menu = element("ul", "suggestions"); menu.id = "exercise-suggestions-" + index; menu.hidden = true; menu.setAttribute("role", "listbox"); menu.setAttribute("aria-label", "Exercise suggestions"); name.setAttribute("aria-controls", menu.id);
         nameWrap.append(name, menu);
@@ -589,51 +658,70 @@
         $("#duration").value = day.session.duration; $("#heart-rate").value = day.session.heartRate;
         renderWeek(); renderChart();
     }
-    function chartModel() {
-        var records = weekRecords();
-        var names = Array.from(new Set(records.map(function (r) { return nameKey(r.exercise.name); }))).map(function (key) { return records.find(function (r) { return nameKey(r.exercise.name) === key; }).exercise.name; });
-        if (!names.includes(selectedExercise)) selectedExercise = names[0] || "";
-        var select = $("#chart-exercise"); options(select, names.length ? names : ["No exercises logged"], selectedExercise || "No exercises logged"); select.disabled = !names.length;
-        var filtered = records.filter(function (r) { return nameKey(r.exercise.name) === nameKey(selectedExercise); });
-        var variations = Array.from(new Set(filtered.map(function (r) { return r.exercise.equipment; })));
-        var equip = $("#chart-equipment"); var chosen = equip.value;
-        if (!variations.includes(chosen)) chosen = variations[0] || "";
-        options(equip, variations, chosen); equip.hidden = variations.length < 2;
-        filtered = filtered.filter(function (r) { return equipmentKey(r.exercise.equipment) === equipmentKey(chosen); });
-        var points = weekDates().map(function (date) {
-            var group = filtered.filter(function (r) { return r.date === date; });
-            if (!group.length) return { date: date, value: null };
-            var m = calculateRecords(group);
-            return { date: date, value: selectedMetric === "weight" ? m.highestWeight : selectedMetric === "sets" ? m.totalSets : m.totalReps };
+    // One exercise identity; only weight observations are separated by equipment.
+    function chartSeries(records, metric, dates) {
+        var labels = metric === "weight" ? Array.from(new Set(records.filter(function (r) { return r.metrics.highestWeight !== null; }).map(function (r) { return canonicalEquipment(r.exercise.equipment); }))).sort() : ["Total"];
+        return labels.map(function (label) {
+            var filtered = metric === "weight" ? records.filter(function (r) { return equipmentKey(r.exercise.equipment) === equipmentKey(label); }) : records;
+            return {
+                label: label, points: dates.map(function (date) {
+                    var group = filtered.filter(function (r) { return r.date === date; });
+                    if (!group.length) return { date: date, value: null };
+                    var m = calculateRecords(group);
+                    return { date: date, value: metric === "weight" ? m.highestWeight : metric === "sets" ? m.totalSets : m.totalReps };
+                })
+            };
         });
-        return { name: selectedExercise, equipment: chosen, points: points, label: selectedMetric === "weight" ? "Highest weight (kg)" : selectedMetric === "sets" ? "Total sets" : "Total reps" };
     }
+    function chartModel() {
+        var records = weekRecords(), names = [];
+        records.forEach(function (r) { var name = canonicalName(r.exercise.name); if (!names.some(function (n) { return nameKey(n) === nameKey(name); })) names.push(name); });
+        if (!names.includes(selectedExercise)) selectedExercise = names.find(function (n) { return nameKey(n) === nameKey(canonicalName(selectedExercise)); }) || names[0] || "";
+        var select = $("#chart-exercise"); options(select, names.length ? names : ["No exercises logged"], selectedExercise || "No exercises logged"); select.disabled = !names.length;
+        var filtered = records.filter(function (r) { return nameKey(canonicalName(r.exercise.name)) === nameKey(selectedExercise); });
+        return { name: selectedExercise, series: chartSeries(filtered, selectedMetric, weekDates()), dates: weekDates(), label: selectedMetric === "weight" ? "Highest weight (kg)" : selectedMetric === "sets" ? "Total sets" : "Total reps", metric: selectedMetric };
+    }
+    function chartPoints(model) { return model.series.reduce(function (all, series) { return all.concat(series.points.filter(function (p) { return p.value !== null; })); }, []); }
+    function seriesColor(index) { return ["--accent", "--chart-2", "--chart-3", "--chart-4", "--chart-5"][index % 5]; }
+    function seriesDash(index) { return ["", "7 3", "3 3", "10 3 2 3", "2 4"][index % 5]; }
     function svgElement(tag, attrs, content) {
         var node = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); }); if (content !== undefined) node.textContent = content; return node;
     }
     var currentChart;
     function renderChart() {
         var model = chartModel(); currentChart = model;
-        var area = $("#chart-area"), note = $("#chart-note"); area.replaceChildren(); note.textContent = "";
-        var points = model.points.filter(function (p) { return p.value !== null; });
-        if (!points.length) { area.append(element("p", "empty", model.name ? (selectedMetric === "weight" ? "No weight recorded." : "No data yet.") : "Log an exercise to see progress.")); return; }
-        var svg = svgElement("svg", { viewBox: "0 0 320 155", class: "chart", role: "img", "aria-label": model.label + " for " + model.name + ". " + points.map(function (p) { return formatDate(p.date, { weekday: "long" }) + ": " + formatNumber(p.value); }).join("; ") });
+        var area = $("#chart-area"), note = $("#chart-note"), legend = $("#chart-legend"); area.replaceChildren(); legend.replaceChildren(); note.textContent = "";
+        var points = chartPoints(model);
+        if (!points.length) { area.append(element("p", "empty", model.name ? (model.metric === "weight" ? "No weight recorded." : "No data yet.") : "Log an exercise to see progress.")); return; }
+        var svg = svgElement("svg", { viewBox: "0 0 320 160", class: "chart", role: "img", "aria-label": model.label + " for " + model.name + ". " + model.series.map(function (series) { return series.label + ": " + series.points.filter(function (p) { return p.value !== null; }).map(function (p) { return formatDate(p.date, { weekday: "long" }) + " " + formatNumber(p.value); }).join("; "); }).join(". ") });
         var max = Math.max.apply(null, points.map(function (p) { return p.value; }));
-        var step = Math.max(selectedMetric === "weight" ? 1 : 1, Math.ceil(max / 3)); var top = step * 3;
-        var left = 34, right = 309, yTop = 12, yBottom = 127;
+        var step = Math.max(1, Math.ceil(max / 3)), top = step * 3;
+        var left = 36, right = 306, yTop = 14, yBottom = 128;
         function x(i) { return left + (right - left) * i / 6; } function y(v) { return yBottom - (yBottom - yTop) * v / top; }
         for (var j = 0; j <= 3; j++) { var value = j * step, yy = y(value); svg.append(svgElement("line", { x1: left, x2: right, y1: yy, y2: yy, class: "grid" }), svgElement("text", { x: left - 5, y: yy + 4, "text-anchor": "end" }, formatNumber(value))); }
-        model.points.forEach(function (p, i) { svg.append(svgElement("text", { x: x(i), y: 147, "text-anchor": "middle" }, formatDate(p.date, { weekday: "short" }).slice(0, 3))); });
-        var coords = model.points.map(function (p, i) { return p.value === null ? null : { x: x(i), y: y(p.value), value: p.value }; }).filter(Boolean);
-        if (coords.length > 1) svg.append(svgElement("polyline", { points: coords.map(function (p) { return p.x + "," + p.y; }).join(" "), class: "series" }));
-        coords.forEach(function (p) { svg.append(svgElement("circle", { cx: p.x, cy: p.y, r: 4, class: "point" })); });
-        area.append(svg); note.textContent = model.label + (points.length === 1 ? " · 1 logged day" : "");
-        var table = element("table", "sr-only"); var caption = element("caption", null, model.label); table.append(caption);
-        model.points.forEach(function (p) { var tr = element("tr"), th = element("th", null, formatDate(p.date, { weekday: "long", day: "numeric", month: "long" })); th.scope = "row"; tr.append(th, element("td", null, p.value === null ? "Not recorded" : formatNumber(p.value))); table.append(tr); }); area.append(table);
+        model.dates.forEach(function (date, i) { svg.append(svgElement("text", { x: x(i), y: 149, "text-anchor": "middle" }, formatDate(date, { weekday: "short" }).slice(0, 3))); });
+        model.series.forEach(function (series, index) {
+            var color = "var(" + seriesColor(index) + ")", dash = seriesDash(index);
+            var coords = series.points.map(function (p, i) { return p.value === null ? null : { x: x(i), y: y(p.value), value: p.value }; }).filter(Boolean);
+            if (coords.length > 1) svg.append(svgElement("polyline", { points: coords.map(function (p) { return p.x + "," + p.y; }).join(" "), class: "series", stroke: color, "stroke-dasharray": dash }));
+            coords.forEach(function (p) { svg.append(svgElement("circle", { cx: p.x, cy: p.y, r: 3.7, class: "point", fill: color })); });
+            if (model.metric === "weight") {
+                var key = element("span", "legend-item"), sample = svgElement("svg", { viewBox: "0 0 22 10", "aria-hidden": "true" });
+                sample.append(svgElement("line", { x1: 0, x2: 22, y1: 5, y2: 5, stroke: color, "stroke-width": 2.5, "stroke-dasharray": dash }), svgElement("circle", { cx: 11, cy: 5, r: 2.5, fill: color }));
+                key.append(sample, element("span", null, series.label)); legend.append(key);
+            }
+        });
+        area.append(svg);
+        var loggedDates = new Set(points.map(function (p) { return p.date; }));
+        note.textContent = model.label + (loggedDates.size === 1 ? " · 1 logged day" : "");
+        if (model.metric === "weight" && model.series.length > 1 && model.series.every(function (series) { return series.points.filter(function (p) { return p.value !== null; }).length === 1; }) && loggedDates.size > 1) note.textContent += " · 1 reading per equipment";
+        var table = element("table", "sr-only"); table.append(element("caption", null, model.label));
+        var headings = element("tr"); headings.append(element("th", null, "Day")); model.series.forEach(function (series) { var th = element("th", null, series.label); th.scope = "col"; headings.append(th); }); table.append(headings);
+        model.dates.forEach(function (date, i) { var tr = element("tr"), th = element("th", null, formatDate(date, { weekday: "long", day: "numeric", month: "long" })); th.scope = "row"; tr.append(th); model.series.forEach(function (series) { var value = series.points[i].value; tr.append(element("td", null, value === null ? "Not recorded" : formatNumber(value))); }); table.append(tr); }); area.append(table);
     }
     function summaryModel() {
         var records = weekRecords(), groups = summaryGroups(records), metrics = calculateRecords(records);
-        var stats = [["Workout days", new Set(records.map(function (r) { return r.date; })).size], ["Exercises", new Set(records.map(function (r) { return nameKey(r.exercise.name); })).size], ["Sets", metrics.totalSets], ["Reps", metrics.totalReps]];
+        var stats = [["Workout days", new Set(records.map(function (r) { return r.date; })).size], ["Exercises", new Set(records.map(function (r) { return nameKey(canonicalName(r.exercise.name)); })).size], ["Sets", metrics.totalSets], ["Reps", metrics.totalReps]];
         var sessions = weekDates().filter(function (d) { return d <= todayKey() && days[d]; }).map(function (d) { return days[d].session; });
         var durations = sessions.map(function (s) { return numeric(s.duration, false); }).filter(function (v) { return v !== null; });
         var rates = sessions.map(function (s) { return numeric(s.heartRate, false); }).filter(function (v) { return v !== null && v > 0; });
@@ -653,15 +741,19 @@
         var canvas = document.createElement("canvas"); canvas.width = 900; canvas.height = 160 + lines.length * 50 + (chart ? 450 : 0);
         var ctx = canvas.getContext("2d"); var css = getComputedStyle(document.documentElement);
         ctx.fillStyle = css.getPropertyValue("--card"); ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = css.getPropertyValue("--ink"); ctx.font = "bold 40px system-ui"; ctx.fillText(title, 35, 65, 830);
-        ctx.font = "26px system-ui"; lines.forEach(function (line, i) { ctx.fillText(line, 35, 125 + i * 50, 830); });
+        ctx.font = "26px system-ui"; lines.forEach(function (line, i) { if (chart && chart.metric === "weight" && i >= 2) { ctx.fillStyle = css.getPropertyValue(seriesColor(i - 2)).trim(); } else ctx.fillStyle = css.getPropertyValue("--ink"); ctx.fillText(line, 35, 125 + i * 50, 830); });
         if (chart) {
-            var y0 = 145 + lines.length * 50, points = chart.points.filter(function (p) { return p.value !== null; });
+            var y0 = 145 + lines.length * 50, points = chartPoints(chart);
             var max = Math.max(1, Math.ceil(Math.max.apply(null, points.map(function (p) { return p.value; })) / 3) * 3);
             var bottom = y0 + 350; function x(i) { return 80 + i * 122; } function y(v) { return bottom - v / max * 320; }
             for (var j = 0; j <= 3; j++) { ctx.strokeStyle = css.getPropertyValue("--line-strong"); ctx.beginPath(); ctx.moveTo(80, y(max * j / 3)); ctx.lineTo(812, y(max * j / 3)); ctx.stroke(); ctx.fillText(formatNumber(max * j / 3), 15, y(max * j / 3) + 7, 60); }
-            ctx.strokeStyle = css.getPropertyValue("--accent"); ctx.lineWidth = 5; ctx.beginPath(); var first = true;
-            chart.points.forEach(function (p, i) { if (p.value !== null) { if (first) ctx.moveTo(x(i), y(p.value)); else ctx.lineTo(x(i), y(p.value)); first = false; } }); ctx.stroke();
-            chart.points.forEach(function (p, i) { ctx.fillStyle = css.getPropertyValue("--ink"); ctx.fillText(formatDate(p.date, { weekday: "short" }), x(i) - 24, bottom + 40, 80); if (p.value !== null) { ctx.fillStyle = css.getPropertyValue("--accent"); ctx.beginPath(); ctx.arc(x(i), y(p.value), 8, 0, Math.PI * 2); ctx.fill(); } });
+            chart.series.forEach(function (series, index) {
+                var color = css.getPropertyValue(seriesColor(index)).trim(), dash = seriesDash(index);
+                ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.setLineDash(dash ? dash.split(" ").map(function (n) { return Number(n) * 2; }) : []); ctx.beginPath(); var first = true;
+                series.points.forEach(function (p, i) { if (p.value !== null) { if (first) ctx.moveTo(x(i), y(p.value)); else ctx.lineTo(x(i), y(p.value)); first = false; } }); ctx.stroke(); ctx.setLineDash([]);
+                series.points.forEach(function (p, i) { if (p.value !== null) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x(i), y(p.value), 8, 0, Math.PI * 2); ctx.fill(); } });
+            });
+            chart.dates.forEach(function (date, i) { ctx.fillStyle = css.getPropertyValue("--ink"); ctx.fillText(formatDate(date, { weekday: "short" }), x(i) - 24, bottom + 40, 80); });
         }
         canvas.toBlob(async function (blob) {
             if (!blob) return;
@@ -683,16 +775,15 @@
         });
         [["duration", "duration"], ["heart-rate", "heartRate"]].forEach(function (pair) { $("#" + pair[0]).addEventListener("input", function (e) { getDay(selectedDate).session[pair[1]] = e.target.value; commit(); }); });
         $("#chart-exercise").addEventListener("change", function (e) { selectedExercise = e.target.value; renderChart(); });
-        $("#chart-equipment").addEventListener("change", renderChart);
         $$(".metric-tabs button").forEach(function (b) { b.addEventListener("click", function () { selectedMetric = b.dataset.metric; $$(".metric-tabs button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); renderChart(); }); });
         var dialog = $("#summary-dialog"); $("#summary-open").addEventListener("click", function () { renderSummary(); dialog.showModal(); $("#summary-close").focus(); });
         $("#summary-close").addEventListener("click", function () { dialog.close(); }); dialog.addEventListener("close", function () { $("#summary-open").focus(); });
         $("#share-day").addEventListener("click", function () {
-            var day = getDay(selectedDate); var lines = day.exercises.filter(function (ex) { return ex.name; }).map(function (ex) { var m = calculateExercise(ex); return ex.name + " · " + m.totalSets + " sets · " + m.totalReps + " reps" + (m.highestWeight === null ? "" : " · " + formatNumber(m.highestWeight) + " kg max"); });
+            var day = getDay(selectedDate); var lines = day.exercises.filter(function (ex) { return ex.name; }).map(function (ex) { var m = calculateExercise(ex); return canonicalName(ex.name) + " · " + ex.equipment + " · " + m.totalSets + " sets · " + m.totalReps + " reps" + (m.highestWeight === null ? "" : " · " + formatNumber(m.highestWeight) + " kg max"); });
             if (day.session.duration) lines.push(day.session.duration + " min"); if (day.session.heartRate) lines.push(day.session.heartRate + " bpm"); shareImage(formatDate(selectedDate, { weekday: "short", day: "numeric", month: "long" }), lines, "workout-" + selectedDate + ".png");
         });
-        $("#share-chart").addEventListener("click", function () { var m = currentChart; shareImage("Weekly progress", [m.name || "No exercises logged", m.label], "weekly-progress.png", m.points.some(function (p) { return p.value !== null; }) ? m : null); });
-        $("#share-summary").addEventListener("click", function () { var m = summaryModel(); var lines = [m.period].concat(m.stats.map(function (s) { return s[0] + ": " + formatNumber(s[1]); }), m.groups.map(function (g) { return g.name + " · " + g.metrics.totalSets + " sets · " + g.metrics.totalReps + " reps" + (g.metrics.highestWeight === null ? "" : " · " + formatNumber(g.metrics.highestWeight) + " kg max"); })); shareImage("Weekly summary", lines, "weekly-summary.png"); });
+        $("#share-chart").addEventListener("click", function () { var m = currentChart; shareImage("Weekly progress", [m.name || "No exercises logged", m.label].concat(m.metric === "weight" ? m.series.map(function (series, index) { return (index + 1) + ". " + series.label; }) : []), "weekly-progress.png", chartPoints(m).length ? m : null); });
+        $("#share-summary").addEventListener("click", function () { var m = summaryModel(); var lines = [m.period].concat(m.stats.map(function (s) { return s[0] + ": " + formatNumber(s[1]); }), m.groups.map(function (g) { return g.name + " · " + g.equipment + " · " + g.metrics.totalSets + " sets · " + g.metrics.totalReps + " reps" + (g.metrics.highestWeight === null ? "" : " · " + formatNumber(g.metrics.highestWeight) + " kg max"); })); shareImage("Weekly summary", lines, "weekly-summary.png"); });
         renderDay(); loadCatalogue();
         if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () { });
         document.addEventListener("visibilitychange", function () { if (!document.hidden && !weekDates().includes(selectedDate)) { selectedDate = todayKey(); renderDay(); } });

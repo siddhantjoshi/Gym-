@@ -6,16 +6,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Gym Log</title>
   <meta name="description" content="A private weekly workout log.">
-  <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#e9e6e0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gym Log">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="style.css">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
- 
+
 </head>
 
 <body>
@@ -32,7 +32,8 @@
         </div>
       </header>
       <div id="exercise-list"></div>
-      <button class="add-exercise" id="add-exercise" type="button">＋ Add exercise</button>
+      <hr class="exercise-list-divider"><button class="add-exercise" id="add-exercise" type="button">＋ Add
+        exercise</button>
       <div class="session-fields">
         <label class="field"><input id="duration" type="text" inputmode="numeric" placeholder="—"
             aria-label="Duration in minutes"><span class="field-label">min</span></label>
@@ -49,14 +50,14 @@
         <h2 id="progress-title">Weekly progress</h2><button class="icon-button share-button" id="share-chart"
           type="button" aria-label="Share weekly progress"></button>
       </div>
-      <div class="chart-controls"><select id="chart-exercise" aria-label="Exercise"></select><select
-          id="chart-equipment" aria-label="Equipment for chart" hidden></select>
+      <div class="chart-controls"><select id="chart-exercise" aria-label="Exercise"></select>
         <div class="metric-tabs" role="group" aria-label="Chart measurement"><button type="button" data-metric="weight"
             aria-pressed="true">Weight</button><button type="button" data-metric="reps"
             aria-pressed="false">Reps</button><button type="button" data-metric="sets"
             aria-pressed="false">Sets</button></div>
       </div>
       <div id="chart-area"></div>
+      <div id="chart-legend" class="chart-legend"></div>
       <p id="chart-note" aria-live="polite"></p>
     </section>
     <p id="save-status" role="status"></p>

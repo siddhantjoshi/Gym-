@@ -1,137 +1,1520 @@
 {
-  "version": 1,
+  "version": 2,
   "exercises": [
-    {"id":"barbell-bench-press","name":"Bench Press","aliases":["barbell bench press","flat bench press","bench"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-incline-bench-press","name":"Incline Barbell Bench Press","aliases":["incline bench press","incline barbell press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-decline-bench-press","name":"Decline Barbell Bench Press","aliases":["decline bench press","decline barbell press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-overhead-press","name":"Overhead Press","aliases":["barbell overhead press","military press","standing press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-push-press","name":"Push Press","aliases":["barbell push press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-close-grip-bench","name":"Close-Grip Bench Press","aliases":["close grip bench press","close-grip barbell press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-floor-press","name":"Barbell Floor Press","aliases":["floor press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-deadlift","name":"Deadlift","aliases":["conventional deadlift","barbell dead lift"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-sumo-deadlift","name":"Sumo Deadlift","aliases":["sumo barbell deadlift"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-romanian-deadlift","name":"Romanian Deadlift","aliases":["barbell romanian deadlift","rdl","romanian dead lift"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-stiff-leg-deadlift","name":"Stiff-Leg Deadlift","aliases":["stiff leg deadlift","straight-leg deadlift"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-back-squat","name":"Back Squat","aliases":["barbell back squat","back squat"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-front-squat","name":"Front Squat","aliases":["barbell front squat"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-good-morning","name":"Good Morning","aliases":["barbell good morning"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-bent-over-row","name":"Bent-Over Row","aliases":["barbell row","bent over barbell row"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-pendlay-row","name":"Pendlay Row","aliases":["pendlay barbell row"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-t-bar-row","name":"T-Bar Row","aliases":["t bar row","barbell t-bar row"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-shrug","name":"Barbell Shrug","aliases":["barbell shrugs"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-hip-thrust","name":"Barbell Hip Thrust","aliases":["hip thrust with barbell"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-bulgarian-split-squat","name":"Barbell Bulgarian Split Squat","aliases":["barbell split squat"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-reverse-lunge","name":"Barbell Reverse Lunge","aliases":["reverse lunge with barbell"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-step-up","name":"Barbell Step-Up","aliases":["barbell step up"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-calf-raise","name":"Barbell Calf Raise","aliases":["standing barbell calf raise"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-upright-row","name":"Barbell Upright Row","aliases":["upright row with barbell"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-curl","name":"Barbell Curl","aliases":["standing barbell curl","barbell biceps curl"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-skull-crusher","name":"Barbell Skull Crusher","aliases":["lying barbell triceps extension","skull crushers"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-wrist-curl","name":"Barbell Wrist Curl","aliases":["wrist curl with barbell"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-power-clean","name":"Power Clean","aliases":["barbell power clean"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-hang-clean","name":"Hang Clean","aliases":["barbell hang clean"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-clean-and-press","name":"Clean and Press","aliases":["barbell clean and press"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-snatch","name":"Barbell Snatch","aliases":["snatch"],"equipmentTypes":["Barbell"]},
-    {"id":"barbell-landmine-press","name":"Landmine Press","aliases":["barbell landmine press"],"equipmentTypes":["Barbell"]},
-    {"id":"dumbbell-bench-press","name":"Dumbbell Bench Press","aliases":["dumbbell chest press","db bench press"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-incline-press","name":"Incline Dumbbell Press","aliases":["incline dumbbell bench press","incline db press"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-fly","name":"Dumbbell Fly","aliases":["dumbbell chest fly","db fly"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-pullover","name":"Dumbbell Pullover","aliases":["db pullover"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-overhead-press","name":"Dumbbell Overhead Press","aliases":["dumbbell shoulder press","db shoulder press"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-lateral-raise","name":"Dumbbell Lateral Raise","aliases":["side lateral raise","db lateral raise"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-front-raise","name":"Dumbbell Front Raise","aliases":["front dumbbell raise"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-rear-delt-fly","name":"Dumbbell Rear-Delt Fly","aliases":["bent-over reverse fly","rear delt dumbbell fly"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-one-arm-row","name":"Single-Arm Dumbbell Row","aliases":["one arm dumbbell row","single arm db row"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-chest-supported-row","name":"Chest-Supported Dumbbell Row","aliases":["incline dumbbell row"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-romanian-deadlift","name":"Dumbbell Romanian Deadlift","aliases":["dumbbell rdl","db romanian deadlift"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-goblet-squat","name":"Dumbbell Goblet Squat","aliases":["goblet squat with dumbbell"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-lunge","name":"Dumbbell Lunge","aliases":["walking dumbbell lunge","dumbbell walking lunge"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-bulgarian-split-squat","name":"Dumbbell Bulgarian Split Squat","aliases":["dumbbell split squat"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-step-up","name":"Dumbbell Step-Up","aliases":["dumbbell step up"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-hip-thrust","name":"Dumbbell Hip Thrust","aliases":["hip thrust with dumbbell"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-calf-raise","name":"Dumbbell Calf Raise","aliases":["standing dumbbell calf raise"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-shrug","name":"Dumbbell Shrug","aliases":["dumbbell shrugs"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-bicep-curl","name":"Dumbbell Bicep Curl","aliases":["dumbbell curl","db biceps curl"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-hammer-curl","name":"Dumbbell Hammer Curl","aliases":["hammer curl","neutral grip dumbbell curl"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-concentration-curl","name":"Dumbbell Concentration Curl","aliases":["concentration curl"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-overhead-triceps-extension","name":"Dumbbell Overhead Triceps Extension","aliases":["overhead dumbbell triceps extension"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-triceps-kickback","name":"Dumbbell Triceps Kickback","aliases":["triceps kickback with dumbbell"],"equipmentTypes":["Dumbbell"]},
-    {"id":"dumbbell-wrist-curl","name":"Dumbbell Wrist Curl","aliases":["wrist curl with dumbbells"],"equipmentTypes":["Dumbbell"]},
-    {"id":"bodyweight-push-up","name":"Push-Up","aliases":["push up","pushups","press-up","press up"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-pull-up","name":"Pull-Up","aliases":["pull up","pullups","pronated pull up"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-chin-up","name":"Chin-Up","aliases":["chin up","chinups","supinated pull up"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-dip","name":"Dip","aliases":["parallel bar dip","bodyweight dips"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-air-squat","name":"Air Squat","aliases":["bodyweight squat","squat"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-lunge","name":"Bodyweight Lunge","aliases":["bodyweight forward lunge"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-reverse-lunge","name":"Bodyweight Reverse Lunge","aliases":["reverse lunge"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-bulgarian-split-squat","name":"Bodyweight Bulgarian Split Squat","aliases":["bodyweight split squat"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-glute-bridge","name":"Glute Bridge","aliases":["bodyweight glute bridge"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-single-leg-glute-bridge","name":"Single-Leg Glute Bridge","aliases":["single leg glute bridge"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-calf-raise","name":"Bodyweight Calf Raise","aliases":["standing bodyweight calf raise"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-plank","name":"Plank","aliases":["front plank","forearm plank"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-side-plank","name":"Side Plank","aliases":["side bridge"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-crunch","name":"Crunch","aliases":["ab crunch","sit-up crunch"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-sit-up","name":"Sit-Up","aliases":["sit up","situps"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-leg-raise","name":"Lying Leg Raise","aliases":["leg raise","lying leg raises"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-hanging-knee-raise","name":"Hanging Knee Raise","aliases":["hanging knee lift"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-mountain-climber","name":"Mountain Climber","aliases":["mountain climbers"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-burpee","name":"Burpee","aliases":["burpees"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-back-extension","name":"Back Extension","aliases":["floor back extension","superman extension"],"equipmentTypes":["Bodyweight"]},
-    {"id":"bodyweight-inverted-row","name":"Inverted Row","aliases":["bodyweight row","horizontal pull-up"],"equipmentTypes":["Bodyweight"]},
-    {"id":"cable-lat-pulldown","name":"Lat Pulldown","aliases":["cable lat pulldown","lat pull down"],"equipmentTypes":["Cable"]},
-    {"id":"cable-seated-row","name":"Cable Seated Row","aliases":["seated cable row","low cable row"],"equipmentTypes":["Cable"]},
-    {"id":"cable-face-pull","name":"Cable Face Pull","aliases":["face pull","rope face pull"],"equipmentTypes":["Cable"]},
-    {"id":"cable-chest-fly","name":"Cable Chest Fly","aliases":["cable fly","standing cable fly"],"equipmentTypes":["Cable"]},
-    {"id":"cable-crossover","name":"Cable Crossover","aliases":["high cable crossover"],"equipmentTypes":["Cable"]},
-    {"id":"cable-triceps-pushdown","name":"Cable Triceps Pushdown","aliases":["triceps cable pushdown","rope pushdown"],"equipmentTypes":["Cable"]},
-    {"id":"cable-overhead-triceps-extension","name":"Cable Overhead Triceps Extension","aliases":["overhead cable extension"],"equipmentTypes":["Cable"]},
-    {"id":"cable-bicep-curl","name":"Cable Bicep Curl","aliases":["cable curl","standing cable biceps curl"],"equipmentTypes":["Cable"]},
-    {"id":"cable-hammer-curl","name":"Cable Hammer Curl","aliases":["rope hammer curl"],"equipmentTypes":["Cable"]},
-    {"id":"cable-lateral-raise","name":"Cable Lateral Raise","aliases":["single-arm cable lateral raise"],"equipmentTypes":["Cable"]},
-    {"id":"cable-front-raise","name":"Cable Front Raise","aliases":["cable shoulder front raise"],"equipmentTypes":["Cable"]},
-    {"id":"cable-pull-through","name":"Cable Pull-Through","aliases":["cable hip pull through"],"equipmentTypes":["Cable"]},
-    {"id":"cable-woodchop","name":"Cable Woodchop","aliases":["cable wood chop","high to low woodchop"],"equipmentTypes":["Cable"]},
-    {"id":"cable-pallof-press","name":"Pallof Press","aliases":["cable pallof press","anti-rotation press"],"equipmentTypes":["Cable"]},
-    {"id":"cable-straight-arm-pulldown","name":"Straight-Arm Pulldown","aliases":["straight arm cable pulldown"],"equipmentTypes":["Cable"]},
-    {"id":"cable-reverse-fly","name":"Cable Reverse Fly","aliases":["rear delt cable fly","cable rear-delt fly"],"equipmentTypes":["Cable"]},
-    {"id":"cable-kickback","name":"Cable Glute Kickback","aliases":["cable kickback","glute cable kickback"],"equipmentTypes":["Cable"]},
-    {"id":"machine-leg-press","name":"Leg Press","aliases":["machine leg press","45 degree leg press"],"equipmentTypes":["Machine"]},
-    {"id":"machine-leg-extension","name":"Leg Extension","aliases":["machine leg extension","leg extensions"],"equipmentTypes":["Machine"]},
-    {"id":"machine-leg-curl","name":"Seated Leg Curl","aliases":["machine leg curl","seated hamstring curl"],"equipmentTypes":["Machine"]},
-    {"id":"machine-lying-leg-curl","name":"Lying Leg Curl","aliases":["prone leg curl","lying machine leg curl"],"equipmentTypes":["Machine"]},
-    {"id":"machine-chest-press","name":"Machine Chest Press","aliases":["chest press machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-shoulder-press","name":"Machine Shoulder Press","aliases":["machine overhead press"],"equipmentTypes":["Machine"]},
-    {"id":"machine-pec-deck","name":"Pec Deck","aliases":["machine chest fly","pec fly machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-reverse-pec-deck","name":"Reverse Pec Deck","aliases":["rear delt machine fly"],"equipmentTypes":["Machine"]},
-    {"id":"machine-assisted-pull-up","name":"Assisted Pull-Up","aliases":["assisted pull up machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-assisted-dip","name":"Assisted Dip","aliases":["assisted dip machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-hack-squat","name":"Hack Squat","aliases":["hack squat machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-smith-squat","name":"Smith Machine Squat","aliases":["smith squat"],"equipmentTypes":["Machine"]},
-    {"id":"machine-calf-raise","name":"Seated Calf Raise","aliases":["seated calf raise machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-back-extension","name":"Machine Back Extension","aliases":["back extension machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-hip-abduction","name":"Hip Abduction","aliases":["hip abductor machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-hip-adduction","name":"Hip Adduction","aliases":["hip adductor machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-low-row","name":"Machine Low Row","aliases":["seated machine row","low row machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-high-row","name":"Machine High Row","aliases":["high row machine"],"equipmentTypes":["Machine"]},
-    {"id":"machine-chest-supported-row","name":"Chest-Supported Machine Row","aliases":["plate loaded row machine"],"equipmentTypes":["Machine"]},
-    {"id":"kettlebell-swing","name":"Kettlebell Swing","aliases":["kb swing","two-handed kettlebell swing"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-goblet-squat","name":"Kettlebell Goblet Squat","aliases":["kettlebell squat"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-deadlift","name":"Kettlebell Deadlift","aliases":["kb deadlift"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-clean","name":"Kettlebell Clean","aliases":["single-arm kettlebell clean"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-snatch","name":"Kettlebell Snatch","aliases":["single-arm kettlebell snatch"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-turkish-get-up","name":"Turkish Get-Up","aliases":["kettlebell turkish get up","turkish getup"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-one-arm-row","name":"Kettlebell Single-Arm Row","aliases":["kettlebell one arm row"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-overhead-press","name":"Kettlebell Overhead Press","aliases":["kb shoulder press"],"equipmentTypes":["Kettlebell"]},
-    {"id":"kettlebell-racked-lunge","name":"Kettlebell Racked Lunge","aliases":["kettlebell front rack lunge"],"equipmentTypes":["Kettlebell"]},
-    {"id":"band-pull-apart","name":"Band Pull-Apart","aliases":["resistance band pull apart","band pull apart"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-chest-press","name":"Resistance Band Chest Press","aliases":["band chest press"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-row","name":"Resistance Band Row","aliases":["band row","seated resistance band row"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-face-pull","name":"Resistance Band Face Pull","aliases":["band face pull"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-bicep-curl","name":"Resistance Band Bicep Curl","aliases":["band curl"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-triceps-extension","name":"Resistance Band Triceps Extension","aliases":["band triceps pushdown"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-lateral-walk","name":"Banded Lateral Walk","aliases":["lateral band walk","monster walk"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-glute-kickback","name":"Banded Glute Kickback","aliases":["resistance band glute kickback"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-good-morning","name":"Resistance Band Good Morning","aliases":["band good morning"],"equipmentTypes":["Resistance band"]},
-    {"id":"band-pallof-press","name":"Resistance Band Pallof Press","aliases":["band anti-rotation press"],"equipmentTypes":["Resistance band"]}
+    {
+      "id": "barbell-bench-press",
+      "name": "Bench Press",
+      "aliases": [
+        "barbell bench press",
+        "flat bench press",
+        "bench"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Bench Press"
+    },
+    {
+      "id": "barbell-incline-bench-press",
+      "name": "Incline Barbell Bench Press",
+      "aliases": [
+        "incline bench press",
+        "incline barbell press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Incline Bench Press"
+    },
+    {
+      "id": "barbell-decline-bench-press",
+      "name": "Decline Barbell Bench Press",
+      "aliases": [
+        "decline bench press",
+        "decline barbell press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Decline Bench Press"
+    },
+    {
+      "id": "barbell-overhead-press",
+      "name": "Overhead Press",
+      "aliases": [
+        "barbell overhead press",
+        "military press",
+        "standing press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Overhead Press"
+    },
+    {
+      "id": "barbell-push-press",
+      "name": "Push Press",
+      "aliases": [
+        "barbell push press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Push Press"
+    },
+    {
+      "id": "barbell-close-grip-bench",
+      "name": "Close-Grip Bench Press",
+      "aliases": [
+        "close grip bench press",
+        "close-grip barbell press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Close-Grip Bench Press"
+    },
+    {
+      "id": "barbell-floor-press",
+      "name": "Barbell Floor Press",
+      "aliases": [
+        "floor press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Floor Press"
+    },
+    {
+      "id": "barbell-deadlift",
+      "name": "Deadlift",
+      "aliases": [
+        "conventional deadlift",
+        "barbell dead lift"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Deadlift"
+    },
+    {
+      "id": "barbell-sumo-deadlift",
+      "name": "Sumo Deadlift",
+      "aliases": [
+        "sumo barbell deadlift"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Sumo Deadlift"
+    },
+    {
+      "id": "barbell-romanian-deadlift",
+      "name": "Romanian Deadlift",
+      "aliases": [
+        "barbell romanian deadlift",
+        "rdl",
+        "romanian dead lift"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Romanian Deadlift"
+    },
+    {
+      "id": "barbell-stiff-leg-deadlift",
+      "name": "Stiff-Leg Deadlift",
+      "aliases": [
+        "stiff leg deadlift",
+        "straight-leg deadlift"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Stiff-Leg Deadlift"
+    },
+    {
+      "id": "barbell-back-squat",
+      "name": "Back Squat",
+      "aliases": [
+        "barbell back squat",
+        "back squat"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Back Squat"
+    },
+    {
+      "id": "barbell-front-squat",
+      "name": "Front Squat",
+      "aliases": [
+        "barbell front squat"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Front Squat"
+    },
+    {
+      "id": "barbell-good-morning",
+      "name": "Good Morning",
+      "aliases": [
+        "barbell good morning"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Good Morning"
+    },
+    {
+      "id": "barbell-bent-over-row",
+      "name": "Bent-Over Row",
+      "aliases": [
+        "barbell row",
+        "bent over barbell row"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Bent-Over Row"
+    },
+    {
+      "id": "barbell-pendlay-row",
+      "name": "Pendlay Row",
+      "aliases": [
+        "pendlay barbell row"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Pendlay Row"
+    },
+    {
+      "id": "barbell-t-bar-row",
+      "name": "T-Bar Row",
+      "aliases": [
+        "t bar row",
+        "barbell t-bar row"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "T-Bar Row"
+    },
+    {
+      "id": "barbell-shrug",
+      "name": "Barbell Shrug",
+      "aliases": [
+        "barbell shrugs"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Shrug"
+    },
+    {
+      "id": "barbell-hip-thrust",
+      "name": "Barbell Hip Thrust",
+      "aliases": [
+        "hip thrust with barbell"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Hip Thrust"
+    },
+    {
+      "id": "barbell-bulgarian-split-squat",
+      "name": "Barbell Bulgarian Split Squat",
+      "aliases": [
+        "barbell split squat"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Bulgarian Split Squat"
+    },
+    {
+      "id": "barbell-reverse-lunge",
+      "name": "Barbell Reverse Lunge",
+      "aliases": [
+        "reverse lunge with barbell"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Reverse Lunge"
+    },
+    {
+      "id": "barbell-step-up",
+      "name": "Barbell Step-Up",
+      "aliases": [
+        "barbell step up"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Step-Up"
+    },
+    {
+      "id": "barbell-calf-raise",
+      "name": "Barbell Calf Raise",
+      "aliases": [
+        "standing barbell calf raise"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Calf Raise"
+    },
+    {
+      "id": "barbell-upright-row",
+      "name": "Barbell Upright Row",
+      "aliases": [
+        "upright row with barbell"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Upright Row"
+    },
+    {
+      "id": "barbell-curl",
+      "name": "Barbell Curl",
+      "aliases": [
+        "standing barbell curl",
+        "barbell biceps curl"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Bicep Curl"
+    },
+    {
+      "id": "barbell-skull-crusher",
+      "name": "Barbell Skull Crusher",
+      "aliases": [
+        "lying barbell triceps extension",
+        "skull crushers"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Skull Crusher"
+    },
+    {
+      "id": "barbell-wrist-curl",
+      "name": "Barbell Wrist Curl",
+      "aliases": [
+        "wrist curl with barbell"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Wrist Curl"
+    },
+    {
+      "id": "barbell-power-clean",
+      "name": "Power Clean",
+      "aliases": [
+        "barbell power clean"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Power Clean"
+    },
+    {
+      "id": "barbell-hang-clean",
+      "name": "Hang Clean",
+      "aliases": [
+        "barbell hang clean"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Hang Clean"
+    },
+    {
+      "id": "barbell-clean-and-press",
+      "name": "Clean and Press",
+      "aliases": [
+        "barbell clean and press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Clean and Press"
+    },
+    {
+      "id": "barbell-snatch",
+      "name": "Barbell Snatch",
+      "aliases": [
+        "snatch"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Snatch"
+    },
+    {
+      "id": "barbell-landmine-press",
+      "name": "Landmine Press",
+      "aliases": [
+        "barbell landmine press"
+      ],
+      "equipmentTypes": [
+        "Barbell"
+      ],
+      "canonicalName": "Landmine Press"
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell Bench Press",
+      "aliases": [
+        "dumbbell chest press",
+        "db bench press"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Bench Press"
+    },
+    {
+      "id": "dumbbell-incline-press",
+      "name": "Incline Dumbbell Press",
+      "aliases": [
+        "incline dumbbell bench press",
+        "incline db press"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Incline Bench Press"
+    },
+    {
+      "id": "dumbbell-fly",
+      "name": "Dumbbell Fly",
+      "aliases": [
+        "dumbbell chest fly",
+        "db fly"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Chest Fly"
+    },
+    {
+      "id": "dumbbell-pullover",
+      "name": "Dumbbell Pullover",
+      "aliases": [
+        "db pullover"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Pullover"
+    },
+    {
+      "id": "dumbbell-overhead-press",
+      "name": "Dumbbell Overhead Press",
+      "aliases": [
+        "dumbbell shoulder press",
+        "db shoulder press"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Overhead Press"
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "name": "Dumbbell Lateral Raise",
+      "aliases": [
+        "side lateral raise",
+        "db lateral raise"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Lateral Raise"
+    },
+    {
+      "id": "dumbbell-front-raise",
+      "name": "Dumbbell Front Raise",
+      "aliases": [
+        "front dumbbell raise"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Front Raise"
+    },
+    {
+      "id": "dumbbell-rear-delt-fly",
+      "name": "Dumbbell Rear-Delt Fly",
+      "aliases": [
+        "bent-over reverse fly",
+        "rear delt dumbbell fly"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Rear-Delt Fly"
+    },
+    {
+      "id": "dumbbell-one-arm-row",
+      "name": "Single-Arm Dumbbell Row",
+      "aliases": [
+        "one arm dumbbell row",
+        "single arm db row"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Single-Arm Row"
+    },
+    {
+      "id": "dumbbell-chest-supported-row",
+      "name": "Chest-Supported Dumbbell Row",
+      "aliases": [
+        "incline dumbbell row"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Chest-Supported Row"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "name": "Dumbbell Romanian Deadlift",
+      "aliases": [
+        "dumbbell rdl",
+        "db romanian deadlift"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Romanian Deadlift"
+    },
+    {
+      "id": "dumbbell-goblet-squat",
+      "name": "Dumbbell Goblet Squat",
+      "aliases": [
+        "goblet squat with dumbbell"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Goblet Squat"
+    },
+    {
+      "id": "dumbbell-lunge",
+      "name": "Dumbbell Lunge",
+      "aliases": [
+        "walking dumbbell lunge",
+        "dumbbell walking lunge"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Lunge"
+    },
+    {
+      "id": "dumbbell-bulgarian-split-squat",
+      "name": "Dumbbell Bulgarian Split Squat",
+      "aliases": [
+        "dumbbell split squat"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Bulgarian Split Squat"
+    },
+    {
+      "id": "dumbbell-step-up",
+      "name": "Dumbbell Step-Up",
+      "aliases": [
+        "dumbbell step up"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Step-Up"
+    },
+    {
+      "id": "dumbbell-hip-thrust",
+      "name": "Dumbbell Hip Thrust",
+      "aliases": [
+        "hip thrust with dumbbell"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Hip Thrust"
+    },
+    {
+      "id": "dumbbell-calf-raise",
+      "name": "Dumbbell Calf Raise",
+      "aliases": [
+        "standing dumbbell calf raise"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Calf Raise"
+    },
+    {
+      "id": "dumbbell-shrug",
+      "name": "Dumbbell Shrug",
+      "aliases": [
+        "dumbbell shrugs"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Shrug"
+    },
+    {
+      "id": "dumbbell-bicep-curl",
+      "name": "Dumbbell Bicep Curl",
+      "aliases": [
+        "dumbbell curl",
+        "db biceps curl"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Bicep Curl"
+    },
+    {
+      "id": "dumbbell-hammer-curl",
+      "name": "Dumbbell Hammer Curl",
+      "aliases": [
+        "hammer curl",
+        "neutral grip dumbbell curl"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Hammer Curl"
+    },
+    {
+      "id": "dumbbell-concentration-curl",
+      "name": "Dumbbell Concentration Curl",
+      "aliases": [
+        "concentration curl"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Concentration Curl"
+    },
+    {
+      "id": "dumbbell-overhead-triceps-extension",
+      "name": "Dumbbell Overhead Triceps Extension",
+      "aliases": [
+        "overhead dumbbell triceps extension"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Overhead Triceps Extension"
+    },
+    {
+      "id": "dumbbell-triceps-kickback",
+      "name": "Dumbbell Triceps Kickback",
+      "aliases": [
+        "triceps kickback with dumbbell"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Triceps Kickback"
+    },
+    {
+      "id": "dumbbell-wrist-curl",
+      "name": "Dumbbell Wrist Curl",
+      "aliases": [
+        "wrist curl with dumbbells"
+      ],
+      "equipmentTypes": [
+        "Dumbbell"
+      ],
+      "canonicalName": "Wrist Curl"
+    },
+    {
+      "id": "bodyweight-push-up",
+      "name": "Push-Up",
+      "aliases": [
+        "push up",
+        "pushups",
+        "press-up",
+        "press up"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Push-Up"
+    },
+    {
+      "id": "bodyweight-pull-up",
+      "name": "Pull-Up",
+      "aliases": [
+        "pull up",
+        "pullups",
+        "pronated pull up"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Pull-Up"
+    },
+    {
+      "id": "bodyweight-chin-up",
+      "name": "Chin-Up",
+      "aliases": [
+        "chin up",
+        "chinups",
+        "supinated pull up"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Chin-Up"
+    },
+    {
+      "id": "bodyweight-dip",
+      "name": "Dip",
+      "aliases": [
+        "parallel bar dip",
+        "bodyweight dips"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Dip"
+    },
+    {
+      "id": "bodyweight-air-squat",
+      "name": "Air Squat",
+      "aliases": [
+        "bodyweight squat",
+        "squat"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Air Squat"
+    },
+    {
+      "id": "bodyweight-lunge",
+      "name": "Bodyweight Lunge",
+      "aliases": [
+        "bodyweight forward lunge"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Lunge"
+    },
+    {
+      "id": "bodyweight-reverse-lunge",
+      "name": "Bodyweight Reverse Lunge",
+      "aliases": [
+        "reverse lunge"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Reverse Lunge"
+    },
+    {
+      "id": "bodyweight-bulgarian-split-squat",
+      "name": "Bodyweight Bulgarian Split Squat",
+      "aliases": [
+        "bodyweight split squat"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Bulgarian Split Squat"
+    },
+    {
+      "id": "bodyweight-glute-bridge",
+      "name": "Glute Bridge",
+      "aliases": [
+        "bodyweight glute bridge"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Glute Bridge"
+    },
+    {
+      "id": "bodyweight-single-leg-glute-bridge",
+      "name": "Single-Leg Glute Bridge",
+      "aliases": [
+        "single leg glute bridge"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Single-Leg Glute Bridge"
+    },
+    {
+      "id": "bodyweight-calf-raise",
+      "name": "Bodyweight Calf Raise",
+      "aliases": [
+        "standing bodyweight calf raise"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Calf Raise"
+    },
+    {
+      "id": "bodyweight-plank",
+      "name": "Plank",
+      "aliases": [
+        "front plank",
+        "forearm plank"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Plank"
+    },
+    {
+      "id": "bodyweight-side-plank",
+      "name": "Side Plank",
+      "aliases": [
+        "side bridge"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Side Plank"
+    },
+    {
+      "id": "bodyweight-crunch",
+      "name": "Crunch",
+      "aliases": [
+        "ab crunch",
+        "sit-up crunch"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Crunch"
+    },
+    {
+      "id": "bodyweight-sit-up",
+      "name": "Sit-Up",
+      "aliases": [
+        "sit up",
+        "situps"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Sit-Up"
+    },
+    {
+      "id": "bodyweight-leg-raise",
+      "name": "Lying Leg Raise",
+      "aliases": [
+        "leg raise",
+        "lying leg raises"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Lying Leg Raise"
+    },
+    {
+      "id": "bodyweight-hanging-knee-raise",
+      "name": "Hanging Knee Raise",
+      "aliases": [
+        "hanging knee lift"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Hanging Knee Raise"
+    },
+    {
+      "id": "bodyweight-mountain-climber",
+      "name": "Mountain Climber",
+      "aliases": [
+        "mountain climbers"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Mountain Climber"
+    },
+    {
+      "id": "bodyweight-burpee",
+      "name": "Burpee",
+      "aliases": [
+        "burpees"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Burpee"
+    },
+    {
+      "id": "bodyweight-back-extension",
+      "name": "Back Extension",
+      "aliases": [
+        "floor back extension",
+        "superman extension"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Back Extension"
+    },
+    {
+      "id": "bodyweight-inverted-row",
+      "name": "Inverted Row",
+      "aliases": [
+        "bodyweight row",
+        "horizontal pull-up"
+      ],
+      "equipmentTypes": [
+        "Bodyweight"
+      ],
+      "canonicalName": "Inverted Row"
+    },
+    {
+      "id": "cable-lat-pulldown",
+      "name": "Lat Pulldown",
+      "aliases": [
+        "cable lat pulldown",
+        "lat pull down"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Lat Pulldown"
+    },
+    {
+      "id": "cable-seated-row",
+      "name": "Cable Seated Row",
+      "aliases": [
+        "seated cable row",
+        "low cable row"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Seated Row"
+    },
+    {
+      "id": "cable-face-pull",
+      "name": "Cable Face Pull",
+      "aliases": [
+        "face pull",
+        "rope face pull"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Face Pull"
+    },
+    {
+      "id": "cable-chest-fly",
+      "name": "Cable Chest Fly",
+      "aliases": [
+        "cable fly",
+        "standing cable fly"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Chest Fly"
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Cable Crossover",
+      "aliases": [
+        "high cable crossover"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Crossover"
+    },
+    {
+      "id": "cable-triceps-pushdown",
+      "name": "Cable Triceps Pushdown",
+      "aliases": [
+        "triceps cable pushdown",
+        "rope pushdown"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Triceps Pushdown"
+    },
+    {
+      "id": "cable-overhead-triceps-extension",
+      "name": "Cable Overhead Triceps Extension",
+      "aliases": [
+        "overhead cable extension"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Overhead Triceps Extension"
+    },
+    {
+      "id": "cable-bicep-curl",
+      "name": "Cable Bicep Curl",
+      "aliases": [
+        "cable curl",
+        "standing cable biceps curl"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Bicep Curl"
+    },
+    {
+      "id": "cable-hammer-curl",
+      "name": "Cable Hammer Curl",
+      "aliases": [
+        "rope hammer curl"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Hammer Curl"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable Lateral Raise",
+      "aliases": [
+        "single-arm cable lateral raise"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Lateral Raise"
+    },
+    {
+      "id": "cable-front-raise",
+      "name": "Cable Front Raise",
+      "aliases": [
+        "cable shoulder front raise"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Front Raise"
+    },
+    {
+      "id": "cable-pull-through",
+      "name": "Cable Pull-Through",
+      "aliases": [
+        "cable hip pull through"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Pull-Through"
+    },
+    {
+      "id": "cable-woodchop",
+      "name": "Cable Woodchop",
+      "aliases": [
+        "cable wood chop",
+        "high to low woodchop"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Woodchop"
+    },
+    {
+      "id": "cable-pallof-press",
+      "name": "Pallof Press",
+      "aliases": [
+        "cable pallof press",
+        "anti-rotation press"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Pallof Press"
+    },
+    {
+      "id": "cable-straight-arm-pulldown",
+      "name": "Straight-Arm Pulldown",
+      "aliases": [
+        "straight arm cable pulldown"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Straight-Arm Pulldown"
+    },
+    {
+      "id": "cable-reverse-fly",
+      "name": "Cable Reverse Fly",
+      "aliases": [
+        "rear delt cable fly",
+        "cable rear-delt fly"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Rear-Delt Fly"
+    },
+    {
+      "id": "cable-kickback",
+      "name": "Cable Glute Kickback",
+      "aliases": [
+        "cable kickback",
+        "glute cable kickback"
+      ],
+      "equipmentTypes": [
+        "Cable"
+      ],
+      "canonicalName": "Glute Kickback"
+    },
+    {
+      "id": "machine-leg-press",
+      "name": "Leg Press",
+      "aliases": [
+        "machine leg press",
+        "45 degree leg press"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Leg Press"
+    },
+    {
+      "id": "machine-leg-extension",
+      "name": "Leg Extension",
+      "aliases": [
+        "machine leg extension",
+        "leg extensions"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Leg Extension"
+    },
+    {
+      "id": "machine-leg-curl",
+      "name": "Seated Leg Curl",
+      "aliases": [
+        "machine leg curl",
+        "seated hamstring curl"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Seated Leg Curl"
+    },
+    {
+      "id": "machine-lying-leg-curl",
+      "name": "Lying Leg Curl",
+      "aliases": [
+        "prone leg curl",
+        "lying machine leg curl"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Lying Leg Curl"
+    },
+    {
+      "id": "machine-chest-press",
+      "name": "Machine Chest Press",
+      "aliases": [
+        "chest press machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Chest Press"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine Shoulder Press",
+      "aliases": [
+        "machine overhead press"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Overhead Press"
+    },
+    {
+      "id": "machine-pec-deck",
+      "name": "Pec Deck",
+      "aliases": [
+        "machine chest fly",
+        "pec fly machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Pec Deck"
+    },
+    {
+      "id": "machine-reverse-pec-deck",
+      "name": "Reverse Pec Deck",
+      "aliases": [
+        "rear delt machine fly"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Reverse Pec Deck"
+    },
+    {
+      "id": "machine-assisted-pull-up",
+      "name": "Assisted Pull-Up",
+      "aliases": [
+        "assisted pull up machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Assisted Pull-Up"
+    },
+    {
+      "id": "machine-assisted-dip",
+      "name": "Assisted Dip",
+      "aliases": [
+        "assisted dip machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Assisted Dip"
+    },
+    {
+      "id": "machine-hack-squat",
+      "name": "Hack Squat",
+      "aliases": [
+        "hack squat machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Hack Squat"
+    },
+    {
+      "id": "machine-smith-squat",
+      "name": "Smith Machine Squat",
+      "aliases": [
+        "smith squat"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Smith Machine Squat"
+    },
+    {
+      "id": "machine-calf-raise",
+      "name": "Seated Calf Raise",
+      "aliases": [
+        "seated calf raise machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Seated Calf Raise"
+    },
+    {
+      "id": "machine-back-extension",
+      "name": "Machine Back Extension",
+      "aliases": [
+        "back extension machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Back Extension"
+    },
+    {
+      "id": "machine-hip-abduction",
+      "name": "Hip Abduction",
+      "aliases": [
+        "hip abductor machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Hip Abduction"
+    },
+    {
+      "id": "machine-hip-adduction",
+      "name": "Hip Adduction",
+      "aliases": [
+        "hip adductor machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Hip Adduction"
+    },
+    {
+      "id": "machine-low-row",
+      "name": "Machine Low Row",
+      "aliases": [
+        "seated machine row",
+        "low row machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Low Row"
+    },
+    {
+      "id": "machine-high-row",
+      "name": "Machine High Row",
+      "aliases": [
+        "high row machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "High Row"
+    },
+    {
+      "id": "machine-chest-supported-row",
+      "name": "Chest-Supported Machine Row",
+      "aliases": [
+        "plate loaded row machine"
+      ],
+      "equipmentTypes": [
+        "Machine"
+      ],
+      "canonicalName": "Chest-Supported Row"
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell Swing",
+      "aliases": [
+        "kb swing",
+        "two-handed kettlebell swing"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Swing"
+    },
+    {
+      "id": "kettlebell-goblet-squat",
+      "name": "Kettlebell Goblet Squat",
+      "aliases": [
+        "kettlebell squat"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Goblet Squat"
+    },
+    {
+      "id": "kettlebell-deadlift",
+      "name": "Kettlebell Deadlift",
+      "aliases": [
+        "kb deadlift"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Deadlift"
+    },
+    {
+      "id": "kettlebell-clean",
+      "name": "Kettlebell Clean",
+      "aliases": [
+        "single-arm kettlebell clean"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Clean"
+    },
+    {
+      "id": "kettlebell-snatch",
+      "name": "Kettlebell Snatch",
+      "aliases": [
+        "single-arm kettlebell snatch"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Snatch"
+    },
+    {
+      "id": "kettlebell-turkish-get-up",
+      "name": "Turkish Get-Up",
+      "aliases": [
+        "kettlebell turkish get up",
+        "turkish getup"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Turkish Get-Up"
+    },
+    {
+      "id": "kettlebell-one-arm-row",
+      "name": "Kettlebell Single-Arm Row",
+      "aliases": [
+        "kettlebell one arm row"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Single-Arm Row"
+    },
+    {
+      "id": "kettlebell-overhead-press",
+      "name": "Kettlebell Overhead Press",
+      "aliases": [
+        "kb shoulder press"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Overhead Press"
+    },
+    {
+      "id": "kettlebell-racked-lunge",
+      "name": "Kettlebell Racked Lunge",
+      "aliases": [
+        "kettlebell front rack lunge"
+      ],
+      "equipmentTypes": [
+        "Kettlebell"
+      ],
+      "canonicalName": "Racked Lunge"
+    },
+    {
+      "id": "band-pull-apart",
+      "name": "Band Pull-Apart",
+      "aliases": [
+        "resistance band pull apart",
+        "band pull apart"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Band Pull-Apart"
+    },
+    {
+      "id": "band-chest-press",
+      "name": "Resistance Band Chest Press",
+      "aliases": [
+        "band chest press"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Chest Press"
+    },
+    {
+      "id": "band-row",
+      "name": "Resistance Band Row",
+      "aliases": [
+        "band row",
+        "seated resistance band row"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Row"
+    },
+    {
+      "id": "band-face-pull",
+      "name": "Resistance Band Face Pull",
+      "aliases": [
+        "band face pull"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Face Pull"
+    },
+    {
+      "id": "band-bicep-curl",
+      "name": "Resistance Band Bicep Curl",
+      "aliases": [
+        "band curl"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Bicep Curl"
+    },
+    {
+      "id": "band-triceps-extension",
+      "name": "Resistance Band Triceps Extension",
+      "aliases": [
+        "band triceps pushdown"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Triceps Extension"
+    },
+    {
+      "id": "band-lateral-walk",
+      "name": "Banded Lateral Walk",
+      "aliases": [
+        "lateral band walk",
+        "monster walk"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Lateral Walk"
+    },
+    {
+      "id": "band-glute-kickback",
+      "name": "Banded Glute Kickback",
+      "aliases": [
+        "resistance band glute kickback"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Glute Kickback"
+    },
+    {
+      "id": "band-good-morning",
+      "name": "Resistance Band Good Morning",
+      "aliases": [
+        "band good morning"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Good Morning"
+    },
+    {
+      "id": "band-pallof-press",
+      "name": "Resistance Band Pallof Press",
+      "aliases": [
+        "band anti-rotation press"
+      ],
+      "equipmentTypes": [
+        "Resistance band"
+      ],
+      "canonicalName": "Pallof Press"
+    }
   ]
 }

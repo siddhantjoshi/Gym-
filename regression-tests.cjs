@@ -23,7 +23,7 @@ function appHarness(initial = {}) {
   globalThis.testApi = {
     loadStore,saveStore,normalizeExercise,normalizeDay,validateExercise,calculateExercise,
     calculateRecords,allWorkoutRecords,validWorkoutDate,resizeSets,blankExercise,blankDay,dayHasData,
-    weekRecords,weekDates,summaryGroups,rankCandidate,matchesFor,searchText,varying,summaryModel,
+    weekRecords,weekDates,summaryGroups,rankCandidate,matchesFor,searchText,varying,summaryModel,canonicalName,exactCandidate,applyExerciseChoice,chartSeries,canonicalEquipment,chartPoints,
     setCatalogue: value => { catalogue=value; }, 
     setDays: value => { days=value; recordsCache=null; },
     getDays: () => days,
@@ -115,11 +115,59 @@ console.log("PASS empty date not persisted, concurrent-write protection");
 assert.equal(catalog.length, 132); assert.equal(new Set(catalog.map(x => x.id)).size, 132);
 assert.equal(new Set(catalog.map(x => x.name.toLowerCase())).size, 132);
 api.setCatalogue(catalog);
-assert.equal(api.matchesFor("db shoulder press")[0].name, "Dumbbell Overhead Press");
-assert.ok(api.matchesFor("shouldr").some(x => x.name.toLowerCase().includes("shoulder")));
+assert.equal(api.matchesFor("db shoulder press")[0].name, "Overhead Press");
+assert.equal(api.matchesFor("db shoulder press")[0].equipmentTypes[0], "Dumbbell");
+assert.ok(api.matchesFor("shouldr").some(x => x.name === "Overhead Press"));
 assert.ok(api.matchesFor("press").length <= 5);
 console.log("PASS 132 unique catalogue records, alias and typo matching, five-result cap");
 
+// The reported equipment-switch bug, exact typed names and legacy aliases.
+const entry = api.blankExercise();
+api.applyExerciseChoice(entry, api.exactCandidate("incline dumbbell bench press"));
+assert.equal(entry.name, "Incline Bench Press");
+assert.equal(entry.equipment, "Dumbbell");
+api.applyExerciseChoice(entry, api.exactCandidate("back extension"));
+assert.equal(entry.name, "Back Extension");
+assert.equal(entry.equipment, "Bodyweight");
+api.applyExerciseChoice(entry, api.exactCandidate("Machine Back Extension"));
+assert.equal(entry.name, "Back Extension");
+assert.equal(entry.equipment, "Machine");
+assert.equal(api.matchesFor("machine back extension").filter(x => x.name === "Back Extension").length, 1);
+assert.equal(api.matchesFor("machine back extension")[0].equipmentTypes[0], "Machine");
+assert.equal(api.matchesFor("back extension").filter(x => x.name === "Back Extension").length, 1);
+assert.equal(api.canonicalName("Machine Back Extension"), "Back Extension");
+assert.equal(api.canonicalName("Back Extension Dumbbell"), "Back Extension");
+assert.equal(api.matchesFor("Dumbbell Back Extension")[0].name, "Back Extension");
+assert.equal(api.matchesFor("Dumbbell Back Extension")[0].equipmentTypes[0], "Dumbbell");
+assert.equal(api.canonicalName("Incline Dumbbell Press"), "Incline Bench Press");
+assert.equal(api.canonicalName("Incline Barbell Bench Press"), "Incline Bench Press");
+assert.equal(api.canonicalName("Custom Back Exercise"), "Custom Back Exercise");
+assert.equal(api.canonicalEquipment("Dumbbells"), "Dumbbell");
+assert.equal(api.canonicalEquipment("Body Weight"), "Bodyweight");
+assert.notEqual(api.canonicalName("Incline Barbell Bench Press"), api.canonicalName("Bench Press"));
+console.log("PASS equipment switch Dumbbell → Bodyweight → Machine, canonical aliases, custom names");
+
+const dates = api.weekDates();
+const record = (date, name, equipment, reps, kg) => {
+    const ex = api.normalizeExercise({ name, equipment, setCount: "1", sets: [{ reps: String(reps), kg: String(kg) }] }, date, 0, false);
+    return { date, exercise: ex, metrics: api.calculateExercise(ex) };
+};
+const mixedRecords = [
+    record(dates[0], "Machine Back Extension", "Machine", 7, 7),
+    record(dates[1], "Back Extension", "Machine", 8, 9),
+    record(dates[1], "Back Extension", "Dumbbells", 5, 6),
+    record(dates[2], "Back Extension", "Bodyweight", 9, "")
+];
+const weightSeries = api.chartSeries(mixedRecords, "weight", dates);
+assert.equal(weightSeries.length, 2);
+assert.deepEqual(n(weightSeries.find(x => x.label === "Machine").points.map(p => p.value)), [7, 9, null, null, null, null, null]);
+assert.deepEqual(n(weightSeries.find(x => x.label === "Dumbbell").points.map(p => p.value)), [null, 6, null, null, null, null, null]);
+assert.deepEqual(n(api.chartSeries(mixedRecords, "reps", dates)[0].points.map(p => p.value)), [7, 13, 9, null, null, null, null]);
+assert.deepEqual(n(api.chartSeries(mixedRecords, "sets", dates)[0].points.map(p => p.value)), [1, 2, 1, null, null, null, null]);
+assert.equal(api.chartSeries([mixedRecords[3]], "weight", dates).length, 0);
+assert.equal(api.summaryGroups(mixedRecords).filter(x => x.name === "Back Extension").length, 3);
+assert.equal(api.summaryGroups(mixedRecords).find(x => x.equipment === "Machine").metrics.totalReps, 15);
+console.log("PASS canonical summary, chart series across days, equipment-specific weight and missing data");
 console.log("All data-model regression checks passed.");
 
 (async () => {
@@ -145,7 +193,7 @@ console.log("All data-model regression checks passed.");
     vm.runInContext(fs.readFileSync(path.join(root, "sw.js"), "utf8"), context, { filename: "sw.js" });
     async function lifecycle(name) { let pending; handlers[name]({ waitUntil: v => { pending = v } }); await pending; }
     await lifecycle("install");
-    const entries = maps.get("gym-log-v12");
+    const entries = maps.get("gym-log-v13");
     assert.equal(entries.size, 7);
     assert.ok(entries.has("https://example.test/Gym-/app.js"));
     assert.ok(entries.has("https://example.test/Gym-/exercises.json"));

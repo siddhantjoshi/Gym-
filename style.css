@@ -1,17 +1,22 @@
     :root {
         color-scheme: light;
-        --bg: #f3f4f6;
-        --card: #fff;
-        --ink: #1b1d22;
-        --muted: #656a75;
-        --line: #e4e6eb;
-        --line-strong: #c9cdd5;
-        --field: #f5f6f8;
-        --chip: #f1f3f6;
-        --accent: #3b5bdb;
-        --accent-soft: #edf0ff;
+        --bg: #e9e6e0;
+        --card: #f4f1eb;
+        --ink: #242522;
+        --muted: #565851;
+        --line: #cbc7bd;
+        --line-strong: #827c70;
+        --control-line: #827c70;
+        --field: #e9e5dc;
+        --chip: #e5e1d8;
+        --accent: #364fac;
+        --accent-soft: #dcdff0;
         --positive: #24744d;
-        --warn: #a45b08;
+        --warn: #8a4607;
+        --chart-2: #a24a16;
+        --chart-3: #26714e;
+        --chart-4: #8c3779;
+        --chart-5: #306d83;
         --display: "Space Grotesk", Inter, system-ui, sans-serif;
         --body: Inter, system-ui, -apple-system, sans-serif;
         --shadow: 0 12px 32px rgba(27, 35, 53, .055);
@@ -25,12 +30,17 @@
         --muted: #a2a7b2;
         --line: #2b303a;
         --line-strong: #424956;
+        --control-line: var(--line);
         --field: #222630;
         --chip: #242832;
         --accent: #9aabff;
         --accent-soft: #282f4a;
         --positive: #7bc79c;
         --warn: #f2b966;
+        --chart-2: #f3ae71;
+        --chart-3: #7bc79c;
+        --chart-4: #e7a5d7;
+        --chart-5: #87d0df;
         --shadow: 0 14px 36px rgba(0, 0, 0, .18);
     }
 
@@ -43,12 +53,17 @@
             --muted: #a2a7b2;
             --line: #2b303a;
             --line-strong: #424956;
+            --control-line: var(--line);
             --field: #222630;
             --chip: #242832;
             --accent: #9aabff;
             --accent-soft: #282f4a;
             --positive: #7bc79c;
             --warn: #f2b966;
+            --chart-2: #f3ae71;
+            --chart-3: #7bc79c;
+            --chart-4: #e7a5d7;
+            --chart-5: #87d0df;
             --shadow: 0 14px 36px rgba(0, 0, 0, .18);
         }
     }
@@ -70,9 +85,11 @@
     }
 
     main {
+        width: 100%;
         max-width: 540px;
         margin: auto;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px
     }
 
@@ -107,7 +124,7 @@
         color: inherit;
         min-height: 44px;
         min-width: 0;
-        border: 1px solid var(--line);
+        border: 1px solid var(--control-line);
         background: var(--field);
         border-radius: 10px
     }
@@ -156,7 +173,13 @@
     }
 
     header {
-        margin-bottom: 12px
+        margin-bottom: 12px;
+        min-width: 0
+    }
+
+    header h1 {
+        min-width: 0;
+        overflow-wrap: anywhere
     }
 
     .header-actions {
@@ -192,7 +215,14 @@
 
     .exercise-row {
         padding: 9px 0;
-        border-top: 1px solid var(--line)
+        border-top: 1px solid var(--line);
+        min-width: 0
+    }
+
+    .exercise-list-divider {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 0 0 8px
     }
 
     .exercise-name-row {
@@ -213,15 +243,17 @@
 
     .exercise-fields {
         display: grid;
-        grid-template-columns: minmax(48px, 1fr) minmax(48px, 1fr) minmax(95px, 1.65fr) minmax(48px, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
         gap: 6px;
         margin-top: 5px
     }
 
     .field {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 3px;
-        min-width: 0
+        min-width: 0;
+        max-width: 100%
     }
 
     .field-label {
@@ -231,7 +263,13 @@
 
     .exercise-fields input,
     .exercise-fields select {
-        padding: 0 6px
+        padding: 0 7px;
+        min-width: 0;
+        max-width: 100%
+    }
+
+    .exercise-fields select {
+        text-overflow: ellipsis
     }
 
     .suggestions {
@@ -252,9 +290,19 @@
     }
 
     .suggestions li {
-        padding: 10px 8px;
+        padding: 8px;
         min-height: 44px;
-        cursor: pointer
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap
+    }
+
+    .suggestion-equipment {
+        font-size: 12px;
+        color: var(--muted)
     }
 
     .suggestions li[aria-selected=true] {
@@ -271,7 +319,7 @@
 
     .session-fields {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         margin-bottom: 12px
     }
@@ -294,20 +342,22 @@
     .week-footer {
         border-top: 1px solid var(--line);
         padding-top: 9px;
-        gap: 3px
+        gap: 6px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 44px
     }
 
     .week-days {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 3px;
-        flex: 1;
-        max-width: 350px
+        gap: 4px;
+        min-width: 0;
+        width: 100%
     }
 
     .week-day {
         border: 1px solid var(--line-strong);
-        border-radius: 50%;
+        border-radius: 8px;
         height: 44px;
         min-height: 44px;
         background: transparent;
@@ -334,6 +384,7 @@
 
     .chart-controls {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 7px;
         margin-top: 10px
     }
@@ -379,7 +430,6 @@
     }
 
     .chart .series {
-        stroke: var(--accent);
         stroke-width: 2.5;
         fill: none;
         stroke-linecap: round;
@@ -387,9 +437,28 @@
     }
 
     .chart .point {
-        fill: var(--accent);
         stroke: var(--card);
         stroke-width: 1.5
+    }
+
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        color: var(--muted);
+        font-size: 12px
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px
+    }
+
+    .legend-item svg {
+        width: 22px;
+        height: 10px
     }
 
     .empty {
@@ -498,26 +567,52 @@
         border-top: 1px solid var(--line)
     }
 
+    @media(max-width:419px) {
+        .exercise-fields {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 8px
+        }
+    }
+
+    @media(max-width:412px) {
+        .week-footer {
+            grid-template-columns: minmax(0, 1fr)
+        }
+
+        .week-footer>.icon-button {
+            justify-self: end
+        }
+
+        .week-day {
+            min-height: 44px
+        }
+    }
+
     @media(max-width:360px) {
         .card {
             padding: 10px
         }
 
-        .week-footer {
-            flex-wrap: wrap
+        .week-days {
+            gap: 3px
+        }
+
+        .week-day {
+            border-radius: 7px
+        }
+
+        .header-actions {
+            gap: 0
+        }
+    }
+
+    @media(max-width:280px) {
+        .metric-tabs button {
+            font-size: 12px;
+            padding: 0 2px
         }
 
         .week-days {
-            flex-basis: 100%;
-            max-width: none
-        }
-
-        .week-footer>.icon-button {
-            margin-left: auto
-        }
-
-        .exercise-fields {
-            gap: 4px;
-            grid-template-columns: minmax(44px, 1fr) minmax(44px, 1fr) minmax(85px, 1.5fr) minmax(44px, 1fr)
+            grid-template-columns: repeat(4, minmax(0, 1fr))
         }
     }
