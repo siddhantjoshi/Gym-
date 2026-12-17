@@ -1,7 +1,7 @@
 /* Gym Log: versioned, atomic offline application shell. */
 const CACHE_PREFIX = "gym-log-";
-const SHELL_CACHE = "gym-log-v11";
-const FONT_CACHE = "gym-log-fonts-v11";
+const SHELL_CACHE = "gym-log-v12";
+const FONT_CACHE = "gym-log-fonts-v12";
 const SHELL = ["./", "./index.html", "./app.js", "./exercises.json", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
 const SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));
@@ -9,7 +9,7 @@ const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));
 self.addEventListener("install", event => {
   // Reload assets at install so a new worker cannot precache an outdated HTTP response.
   event.waitUntil(caches.open(SHELL_CACHE).then(cache =>
-    cache.addAll(SHELL.map(path => new Request(new URL(path, SCOPE), {cache: "reload"})))
+    cache.addAll(SHELL.map(path => new Request(new URL(path, SCOPE), { cache: "reload" })))
   ));
   // Allow the existing worker to finish serving its currently open clients.
 });
@@ -43,7 +43,7 @@ async function navigationResponse(request) {
   if (app) return app;
   try { return await fetch(request); } catch (_) {
     return new Response("Gym Log is unavailable offline. Open it once while connected.", {
-      status: 503, headers: {"Content-Type": "text/plain; charset=utf-8"}
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
     });
   }
 }

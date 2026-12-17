@@ -23,11 +23,10 @@ function appHarness(initial = {}) {
   globalThis.testApi = {
     loadStore,saveStore,normalizeExercise,normalizeDay,validateExercise,calculateExercise,
     calculateRecords,allWorkoutRecords,validWorkoutDate,resizeSets,blankExercise,blankDay,dayHasData,
-    rangeDefinition,buildSessions,summaryGroups,rankCandidate,matchesFor,searchText,backupPayload,
+    weekRecords,weekDates,summaryGroups,rankCandidate,matchesFor,searchText,varying,summaryModel,
     setCatalogue: value => { catalogue=value; }, 
     setDays: value => { days=value; recordsCache=null; },
     getDays: () => days,
-    setRange: value => { selectedRange=value; },
     todayKey,shiftDate,isLocked: () => storageLocked, editDistanceAtMostOne
   };
 })();
@@ -65,7 +64,7 @@ assert.equal(records.length, 4);
 assert.equal(totals.totalSets, 8);
 assert.equal(totals.totalReps, 76);
 assert.equal(records.find(x => x.exercise.name === "Shoulder press").metrics.totalVolume, 280);
-migrated.api.setRange("all-history");
+assert.equal(migrated.api.weekRecords().length, 4);
 assert.equal(migrated.api.allWorkoutRecords().length, 5);
 assert.equal(migrated.api.calculateRecords(migrated.api.allWorkoutRecords()).totalReps, 92);
 const migratedRaw = migrated.store.get("gymlog:v3");
@@ -92,6 +91,7 @@ assert.equal(api.allWorkoutRecords().length, 0, "incomplete draft excluded entir
 draft.sets[2] = { reps: "6", kg: "15" }; api.setDays(api.getDays()); totals = api.calculateRecords(api.allWorkoutRecords());
 assert.equal(totals.totalSets, 3); assert.equal(totals.totalReps, 22); assert.equal(totals.totalVolume, 370);
 const oldSets = n(draft.sets); api.resizeSets(draft, ""); assert.deepEqual(n(draft.sets), oldSets);
+assert.equal(api.varying(draft), true);
 const normalized = api.normalizeExercise(draft, today, 0, false); assert.deepEqual(n(normalized.sets), oldSets);
 console.log("PASS input order, per-set resize, draft exclusion, missing-count data preservation");
 
@@ -145,7 +145,7 @@ console.log("All data-model regression checks passed.");
     vm.runInContext(fs.readFileSync(path.join(root, "sw.js"), "utf8"), context, { filename: "sw.js" });
     async function lifecycle(name) { let pending; handlers[name]({ waitUntil: v => { pending = v } }); await pending; }
     await lifecycle("install");
-    const entries = maps.get("gym-log-v11");
+    const entries = maps.get("gym-log-v12");
     assert.equal(entries.size, 7);
     assert.ok(entries.has("https://example.test/Gym-/app.js"));
     assert.ok(entries.has("https://example.test/Gym-/exercises.json"));
