@@ -157,7 +157,8 @@
         color: var(--muted)
     }
 
-    input[aria-invalid=true] {
+    input[aria-invalid=true],
+    select[aria-invalid=true] {
         border-color: var(--warn);
         outline: 1px solid var(--warn)
     }
@@ -389,29 +390,6 @@
         margin-top: 10px
     }
 
-    .metric-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        background: var(--field);
-        padding: 3px;
-        border-radius: 11px
-    }
-
-    .metric-tabs button {
-        border: 0;
-        background: transparent;
-        font-size: 13px;
-        font-weight: 600;
-        min-height: 44px
-    }
-
-    .metric-tabs button[aria-pressed=true] {
-        background: var(--card);
-        color: var(--accent);
-        box-shadow: 0 0 0 1px var(--line-strong)
-    }
-
     .chart {
         width: 100%;
         display: block;
@@ -607,12 +585,158 @@
     }
 
     @media(max-width:280px) {
-        .metric-tabs button {
-            font-size: 12px;
-            padding: 0 2px
-        }
-
         .week-days {
             grid-template-columns: repeat(4, minmax(0, 1fr))
+        }
+    }
+
+    .undo-toast {
+        position: fixed;
+        z-index: 20;
+        top: max(8px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(calc(100% - 20px), 540px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent-soft);
+        color: var(--ink);
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        padding: 5px 8px 5px 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px #0003
+    }
+
+    .undo-toast p {
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere
+    }
+
+    .undo-toast button {
+        min-height: 44px;
+        min-width: 58px;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font-weight: 700
+    }
+
+    .undo-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--line-strong)
+    }
+
+    #undo-progress {
+        height: 100%;
+        background: var(--accent);
+        transform-origin: left;
+        animation: undo-shrink 5s linear forwards
+    }
+
+    @keyframes undo-shrink {
+        to {
+            transform: scaleX(0)
+        }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+        #undo-progress {
+            animation: none !important
+        }
+    }
+
+    .row-error {
+        font-size: 12px;
+        color: var(--warn);
+        margin-top: 4px
+    }
+
+    .chart .panel-title {
+        font-size: 11px;
+        font-weight: 700;
+        fill: var(--ink)
+    }
+
+    .chart .point-value {
+        font-size: 10px;
+        fill: var(--ink)
+    }
+
+    .chart .day-guide {
+        stroke: var(--line);
+        stroke-width: .7;
+        stroke-dasharray: 2 3
+    }
+
+    .summary-row .summary-values {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 6px
+    }
+
+    .summary-value {
+        min-width: 0;
+        background: var(--field);
+        border-radius: 7px;
+        padding: 6px;
+        text-align: center
+    }
+
+    .summary-value strong {
+        display: block;
+        font-size: 16px;
+        overflow-wrap: anywhere
+    }
+
+    .summary-value span {
+        display: block;
+        font-size: 11px;
+        color: var(--muted)
+    }
+
+    @media(pointer:coarse) and (max-width:760px) {
+        .suggestions {
+            position: fixed;
+            top: auto;
+            bottom: max(var(--keyboard-offset, 0px), env(safe-area-inset-bottom));
+            left: 6px;
+            right: 6px;
+            z-index: 15;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 3px;
+            max-height: none;
+            margin: 0;
+            padding: 4px;
+            box-shadow: 0 -3px 12px #0003
+        }
+
+        .suggestions li {
+            min-height: 48px;
+            justify-content: center;
+            text-align: center;
+            align-content: center;
+            flex-direction: column;
+            gap: 2px;
+            padding: 5px 3px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+            min-width: 0;
+            border-radius: 5px;
+            background: var(--field)
+        }
+
+        .suggestion-equipment {
+            font-size: 10px;
+            line-height: 1.2
         }
     }

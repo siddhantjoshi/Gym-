@@ -15,10 +15,17 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-
+ 
 </head>
 
 <body>
+  <div id="undo-toast" class="undo-toast" hidden>
+    <p id="undo-message"></p><button type="button" id="undo-button">Undo</button>
+    <div class="undo-track" aria-hidden="true">
+      <div id="undo-progress"></div>
+    </div>
+  </div>
+  <div id="undo-announcement" class="sr-only" role="status" aria-live="polite"></div>
   <main>
     <section class="card workout-card" aria-labelledby="workout-date">
       <header>
@@ -35,9 +42,9 @@
       <hr class="exercise-list-divider"><button class="add-exercise" id="add-exercise" type="button">＋ Add
         exercise</button>
       <div class="session-fields">
-        <label class="field"><input id="duration" type="text" inputmode="numeric" placeholder="—"
+        <label class="field"><input id="duration" type="text" inputmode="numeric" enterkeyhint="next" placeholder="—"
             aria-label="Duration in minutes"><span class="field-label">min</span></label>
-        <label class="field"><input id="heart-rate" type="text" inputmode="numeric" placeholder="—"
+        <label class="field"><input id="heart-rate" type="text" inputmode="numeric" enterkeyhint="done" placeholder="—"
             aria-label="Heart rate in beats per minute"><span class="field-label">bpm</span></label>
       </div>
       <div class="week-footer">
@@ -51,10 +58,6 @@
           type="button" aria-label="Share weekly progress"></button>
       </div>
       <div class="chart-controls"><select id="chart-exercise" aria-label="Exercise"></select>
-        <div class="metric-tabs" role="group" aria-label="Chart measurement"><button type="button" data-metric="weight"
-            aria-pressed="true">Weight</button><button type="button" data-metric="reps"
-            aria-pressed="false">Reps</button><button type="button" data-metric="sets"
-            aria-pressed="false">Sets</button></div>
       </div>
       <div id="chart-area"></div>
       <div id="chart-legend" class="chart-legend"></div>

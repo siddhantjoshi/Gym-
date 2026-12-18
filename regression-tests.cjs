@@ -7,12 +7,12 @@ const assert = require("node:assert/strict");
 const root = __dirname;
 const source = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "exercises.json"), "utf8")).exercises;
-function appHarness(initial = {}) {
+function appHarness(initial = {}, ui = null) {
     const store = new Map(Object.entries(initial));
     const status = { textContent: "", dataset: {} };
     const context = vm.createContext({
         Date, Intl, console, Set, Map, Math,
-        document: { querySelector: () => status },
+        document: ui || { querySelector: () => status },
         window: { crypto: { randomUUID: () => "test-" + Math.random().toString(36).slice(2) } },
         localStorage: {
             getItem: k => store.has(k) ? store.get(k) : null,
@@ -23,9 +23,9 @@ function appHarness(initial = {}) {
   globalThis.testApi = {
     loadStore,saveStore,normalizeExercise,normalizeDay,validateExercise,calculateExercise,
     calculateRecords,allWorkoutRecords,validWorkoutDate,resizeSets,blankExercise,blankDay,dayHasData,
-    weekRecords,weekDates,summaryGroups,rankCandidate,matchesFor,searchText,varying,summaryModel,canonicalName,exactCandidate,applyExerciseChoice,chartSeries,canonicalEquipment,chartPoints,
+    weekRecords,weekDates,summaryGroups,rankCandidate,matchesFor,searchText,varying,summaryModel,canonicalName,exactCandidate,applyExerciseChoice,chartSeries,canonicalEquipment,chartPoints,chartPanels,removeExercise,restoreExercises,rememberNames,numeric,renderChart,
     setCatalogue: value => { catalogue=value; }, 
-    setDays: value => { days=value; recordsCache=null; },
+    setDays: value => { days=value; recordsCache=null; weeklyCache=null; },
     getDays: () => days,
     todayKey,shiftDate,isLocked: () => storageLocked, editDistanceAtMostOne
   };
@@ -168,6 +168,48 @@ assert.equal(api.chartSeries([mixedRecords[3]], "weight", dates).length, 0);
 assert.equal(api.summaryGroups(mixedRecords).filter(x => x.name === "Back Extension").length, 3);
 assert.equal(api.summaryGroups(mixedRecords).find(x => x.equipment === "Machine").metrics.totalReps, 15);
 console.log("PASS canonical summary, chart series across days, equipment-specific weight and missing data");
+const combined = api.chartPanels(mixedRecords, dates);
+assert.equal(combined.length, 3);
+assert.deepEqual(n(combined.map(p => p.metric)), ["weight", "reps", "sets"]);
+assert.deepEqual(n(combined[1].series[0].points.map(p => p.value)), [7, 13, 9, null, null, null, null]);
+assert.equal(api.numeric("17,5", true), 17.5);
+const incomplete = api.normalizeExercise({ name: "Missing weight", equipment: "Dumbbell", setCount: "1", sets: [{ reps: "8", kg: "" }] }, today, 0, false);
+assert.ok(api.validateExercise(incomplete));
+incomplete.sets[0].kg = "0"; assert.equal(api.validateExercise(incomplete), "");
+console.log("PASS combined graph panels, decimal separator, required external weight");
+
+const undoHarness = appHarness(); const undoApi = undoHarness.api;
+const day = undoApi.blankDay(); day.exercises = [undoApi.blankExercise(), undoApi.blankExercise(), undoApi.blankExercise()];
+day.exercises.forEach((ex, i) => ex.name = "Saved " + i);
+const original = n(day.exercises); undoApi.setDays({ [today]: day });
+const deleted = [undoApi.removeExercise(today, 1), undoApi.removeExercise(today, 0), undoApi.removeExercise(today, 0)];
+assert.equal(day.exercises.length, 1); assert.equal(day.exercises[0].name, "");
+undoApi.restoreExercises(deleted); assert.deepEqual(n(day.exercises), original);
+const one = undoApi.removeExercise(today, 0); day.exercises.push(undoApi.blankExercise()); day.exercises[day.exercises.length - 1].name = "New row"; undoApi.restoreExercises([one]); assert.equal(day.exercises[0].name, "Saved 0"); assert.equal(day.exercises[day.exercises.length - 1].name, "New row");
+undoApi.setCatalogue(catalog); undoApi.rememberNames([{ name: "Bench Press" }, { name: "Incline Bench Press" }]);
+assert.equal(undoApi.matchesFor("press")[0].name, "Incline Bench Press");
+assert.equal(undoApi.matchesFor("machine back extension")[0].equipmentTypes[0], "Machine");
+console.log("PASS undo restoration order, edits preserved, recency and exact equipment priority");
+// Minimal DOM mock to verify the actual SVG rendering path, not browser layout.
+class MockNode {
+    constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.value = ""; this.textContent = ""; this.dataset = {}; }
+    get options() { return this.children; }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+}
+const uiNodes = new Map(["#chart-exercise", "#chart-area", "#chart-note", "#chart-legend"].map(id => [id, new MockNode(id)]));
+const ui = { querySelector: id => uiNodes.get(id), createElement: tag => new MockNode(tag), createElementNS: (_, tag) => new MockNode(tag) };
+const visual = appHarness({}, ui); visual.api.setCatalogue(catalog);
+const visualDays = {};
+const vs = visual.api.weekDates().filter(d => d <= today);
+vs.slice(0, 2).forEach((d, i) => { visualDays[d] = { exercises: [visual.api.normalizeExercise({ name: "Machine Back Extension", equipment: "Machine", setCount: "2", sets: [{ reps: "8", kg: String(15 + i) }, { reps: "8", kg: String(15 + i) }] }, d, 0, false)], session: { duration: "", heartRate: "", legacyCalories: "" } }; });
+visual.api.setDays(visualDays); visual.api.renderChart();
+const svg = uiNodes.get("#chart-area").children.find(n => n.tag === "svg");
+assert.ok(svg); assert.equal(svg.children.filter(n => n.attrs.class === "panel-title").length, 3);
+assert.equal(svg.children.filter(n => n.tag === "polyline").length, vs.length >= 2 ? 3 : 0);
+const sameSvg = svg; visual.api.renderChart(); assert.equal(uiNodes.get("#chart-area").children[0], sameSvg);
+console.log("PASS SVG renders all three panels and skips unchanged redraw (mock DOM)");
 console.log("All data-model regression checks passed.");
 
 (async () => {
@@ -193,7 +235,7 @@ console.log("All data-model regression checks passed.");
     vm.runInContext(fs.readFileSync(path.join(root, "sw.js"), "utf8"), context, { filename: "sw.js" });
     async function lifecycle(name) { let pending; handlers[name]({ waitUntil: v => { pending = v } }); await pending; }
     await lifecycle("install");
-    const entries = maps.get("gym-log-v13");
+    const entries = maps.get("gym-log-v14");
     assert.equal(entries.size, 7);
     assert.ok(entries.has("https://example.test/Gym-/app.js"));
     assert.ok(entries.has("https://example.test/Gym-/exercises.json"));

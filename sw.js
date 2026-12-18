@@ -8,7 +8,7 @@ const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));
 self.addEventListener("install", event => {
   // Reload assets at install so a new worker cannot precache an outdated HTTP response.
   event.waitUntil(caches.open(SHELL_CACHE).then(cache =>
-    cache.addAll(SHELL.map(path => new Request(new URL(path, SCOPE), {cache: "reload"})))
+    cache.addAll(SHELL.map(path => new Request(new URL(path, SCOPE), { cache: "reload" })))
   ));
   // Allow the existing worker to finish serving its currently open clients.
 });
@@ -42,7 +42,7 @@ async function navigationResponse(request) {
   if (app) return app;
   try { return await fetch(request); } catch (_) {
     return new Response("Gym Log is unavailable offline. Open it once while connected.", {
-      status: 503, headers: {"Content-Type": "text/plain; charset=utf-8"}
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
     });
   }
 }
