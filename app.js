@@ -885,8 +885,10 @@
     var stats = [["Workout days", new Set(records.map(function (r) { return r.date; })).size], ["Exercises", new Set(records.map(function (r) { return nameKey(canonicalName(r.exercise.name)); })).size], ["Sets", metrics.totalSets], ["Reps", metrics.totalReps]];
     var sessions = weekDates().filter(function (d) { return d <= todayKey() && days[d]; }).map(function (d) { return days[d].session; });
     var durations = sessions.map(function (s) { return numeric(s.duration, false); }).filter(function (v) { return v !== null; });
+    var calories = sessions.map(function (s) { return numeric(s.calories, false); }).filter(function (v) { return v !== null; });
     var rates = sessions.map(function (s) { return numeric(s.heartRate, false); }).filter(function (v) { return v !== null && v > 0; });
     if (durations.length) stats.push(["Minutes", durations.reduce(function (a, b) { return a + b; }, 0)]);
+    if (calories.length) stats.push(["Calories", calories.reduce(function (a, b) { return a + b; }, 0)]);
     if (rates.length) stats.push(["Avg. BPM", Math.round(rates.reduce(function (a, b) { return a + b; }, 0) / rates.length)]);
     return { period: formatDate(mondayOf(todayKey()), { day: "numeric", month: "short" }) + " – " + formatDate(todayKey(), { day: "numeric", month: "short" }), stats: stats, groups: groups };
   }
