@@ -1,6 +1,6 @@
 /* Gym Log: versioned, atomic offline application shell. */
 const CACHE_PREFIX = "gym-log-";
-const SHELL_CACHE = "gym-log-v14";
+const SHELL_CACHE = "gym-log-v15";
 const SHELL = ["./", "./index.html", "./app.js", "./exercises.json", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
 const SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = new Set(SHELL.map(path => new URL(path, SCOPE).href));

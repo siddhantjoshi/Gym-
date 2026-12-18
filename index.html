@@ -15,7 +15,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
- 
+
 </head>
 
 <body>
@@ -44,10 +44,17 @@
       <div class="session-fields">
         <label class="field"><input id="duration" type="text" inputmode="numeric" enterkeyhint="next" placeholder="—"
             aria-label="Duration in minutes"><span class="field-label">min</span></label>
-            <label class="field"><input id="Calories" type="text" inputmode="numeric" enterkeyhint="next" placeholder="—"
-            aria-label="Calories burned"><span class="field-label">cal</span></label>
         <label class="field"><input id="heart-rate" type="text" inputmode="numeric" enterkeyhint="done" placeholder="—"
             aria-label="Heart rate in beats per minute"><span class="field-label">bpm</span></label>
+      </div>
+      <div class="session-feedback" aria-labelledby="session-feedback-title">
+        <div class="feedback-heading"><label id="session-feedback-title" for="session-effort">Session
+            effort</label><span id="session-effort-value">Not recorded</span><button id="session-effort-clear"
+            type="button" class="icon-button" aria-label="Clear session effort" hidden>×</button></div>
+        <input id="session-effort" type="range" min="1" max="5" step="1" value="3" aria-valuetext="Not recorded"
+          data-empty="true">
+        <div class="feedback-labels" aria-hidden="true"><span>Very
+            easy</span><span>Easy</span><span>Moderate</span><span>Hard</span><span>Very hard</span></div>
       </div>
       <div class="week-footer">
         <nav id="week-days" class="week-days" aria-label="Days of this week"></nav><button

@@ -88,7 +88,7 @@
     return { id: id(), name: "", equipment: "Bodyweight", setCount: "", sets: [], perSet: false, repsDraft: "", kgDraft: "" };
   }
   function blankDay() {
-    return { exercises: [blankExercise()], session: { duration: "", heartRate: "", legacyCalories: "" } };
+    return { exercises: [blankExercise()], session: { duration: "", heartRate: "", legacyCalories: "", effort: "" } };
   }
   function resizeSets(exercise, count) {
     var wanted = integerCount(count);
@@ -161,7 +161,8 @@
       session: {
         duration: text(session.duration !== undefined ? session.duration : raw.duration),
         heartRate: text(session.heartRate !== undefined ? session.heartRate : raw.hr),
-        legacyCalories: text(session.legacyCalories !== undefined ? session.legacyCalories : raw.calories)
+        legacyCalories: text(session.legacyCalories !== undefined ? session.legacyCalories : raw.calories),
+        effort: normalizeEffort(session.effort)
       }
     };
   }
@@ -237,7 +238,7 @@
     else lockStorage("Migration could not be saved. Your original backup is preserved; reload when storage is available.");
   }
   function dayHasData(day) {
-    return !!(day.session.duration || day.session.heartRate || day.session.legacyCalories ||
+    return !!(day.session.duration || day.session.heartRate || day.session.legacyCalories || normalizeEffort(day.session.effort) ||
       day.exercises.some(function (ex) {
         return normalizeText(ex.name) || ex.setCount || (ex.equipment && !isBodyweight(ex.equipment)) || ex.repsDraft || ex.kgDraft || ex.sets.some(function (set) { return set.reps || set.kg; });
       }));
@@ -642,7 +643,33 @@
         var li = element("li", null, c.name);
         if (c.equipmentTypes.length) li.append(element("small", "suggestion-equipment", c.equipmentTypes[0]));
         li.id = menu.id + "-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
-        li.addEventListener("pointerdown", function (e) { e.preventDefault(); }); li.addEventListener("click", function () { choose(c); }); menu.append(li);
+        // A mobile tap can blur the input and hide this fixed strip before click.
+        // Apply the choice during the initial touch gesture, not a delayed click.
+        var selected = false;
+        function selectOption(e) {
+          if (e.cancelable) e.preventDefault();
+          if (selected) return;
+          selected = true;
+          choose(c);
+          // Keep the keyboard open. Focus must remain in this user gesture.
+          if (document.activeElement !== control) {
+            control.focus({ preventScroll: true });
+            close();
+          }
+        }
+        li.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0 || e.isPrimary === false) return;
+          if (e.cancelable) e.preventDefault();
+          if (e.pointerType === "touch" && matchMedia("(pointer:coarse) and (max-width:760px)").matches) selectOption(e);
+        });
+        // Older mobile browsers may send touch events without Pointer Events.
+        li.addEventListener("touchstart", function (e) {
+          if (e.touches.length === 1 && matchMedia("(pointer:coarse) and (max-width:760px)").matches) selectOption(e);
+        }, { passive: false });
+        li.addEventListener("mousedown", function (e) { if (e.button === 0 && e.cancelable) e.preventDefault(); });
+        // Desktop mouse clicks and assistive-technology activation remain supported.
+        li.addEventListener("click", selectOption);
+        menu.append(li);
       });
       active = -1; menu.hidden = !candidates.length; control.setAttribute("aria-expanded", String(!menu.hidden)); control.removeAttribute("aria-activedescendant");
     }
@@ -651,7 +678,7 @@
       if (!normalizeText(control.value)) { exercise.equipment = "Bodyweight"; equipmentOptions(exercise, equipment); kg.disabled = true; }
       commit(); show();
     });
-    control.addEventListener("refresh-suggestions", show);
+    control.addEventListener("refresh-suggestions", function () { if (document.activeElement === control) show(); });
     control.addEventListener("focus", show);
     control.addEventListener("blur", function () {
       close();
@@ -795,6 +822,37 @@
 
     });
   }
+  var effortLabels = ["Very easy", "Easy", "Moderate", "Hard", "Very hard"];
+  function normalizeEffort(value) {
+    var v = text(value).trim(); return /^[1-5]$/.test(v) ? v : "";
+  }
+  function effortLabel(value) { var v = normalizeEffort(value); return v ? effortLabels[Number(v) - 1] : "Not recorded"; }
+  function renderEffort() {
+    var value = normalizeEffort(getDay(selectedDate).session.effort), slider = $("#session-effort");
+    slider.value = value || "3"; slider.dataset.empty = String(!value);
+    slider.setAttribute("aria-valuetext", value ? effortLabel(value) : "Not recorded; adjust to record");
+    $("#session-effort-value").textContent = effortLabel(value); $("#session-effort-clear").hidden = !value;
+  }
+  function saveEffort(value) {
+    var day = getDay(selectedDate), next = normalizeEffort(value);
+    if (normalizeEffort(day.session.effort) === next) return;
+    day.session.effort = next; renderEffort(); commit();
+  }
+  function selectNumericValue(control) {
+    if (!control || control.disabled || control.readOnly || !control.value || !control.matches('input[inputmode="numeric"],input[inputmode="decimal"]')) return;
+    var value = control.value;
+    try { control.select(); } catch (_) { }
+    // Some mobile browsers finish caret placement after focusin.
+    requestAnimationFrame(function () {
+      if (document.activeElement === control && control.value === value) { try { control.setSelectionRange(0, value.length); } catch (_) { } }
+    });
+  }
+  function preferPortrait() {
+    // Browsers may deny a runtime lock; do not request fullscreen or block landscape.
+    var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!installed || !window.screen || !screen.orientation || typeof screen.orientation.lock !== "function") return;
+    try { Promise.resolve(screen.orientation.lock("portrait-primary")).catch(function () { }); } catch (_) { }
+  }
   function renderDay() {
     if (!weekDates().includes(selectedDate) || selectedDate > todayKey()) selectedDate = todayKey();
     $("#workout-date").textContent = formatDate(selectedDate, { weekday: "short", day: "numeric", month: "long" });
@@ -803,7 +861,7 @@
     var list = $("#exercise-list"); list.replaceChildren();
     day.exercises.forEach(function (ex, i) { list.append(renderRow(ex, i, day)); });
     $("#duration").value = day.session.duration; $("#heart-rate").value = day.session.heartRate;["#duration", "#heart-rate"].forEach(function (id) { var c = $(id); c.setAttribute("aria-invalid", String(c.value !== "" && numeric(c.value, false) === null)); });
-    refreshAnalytics();
+    renderEffort(); refreshAnalytics();
   }
   // One exercise identity; only weight observations are separated by equipment.
   function chartSeries(records, metric, dates) {
@@ -842,14 +900,26 @@
   function svgElement(tag, attrs, content) {
     var node = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); }); if (content !== undefined) node.textContent = content; return node;
   }
+  function chartDayDetails(model, date) {
+    var index = model.dates.indexOf(date); if (index < 0) return "";
+    var parts = [];
+    model.panels.forEach(function (panel) {
+      panel.series.forEach(function (series) {
+        var point = series.points[index]; if (!point || point.value === null) return;
+        var value = formatNumber(point.value);
+        parts.push(panel.metric === "weight" ? series.label + " " + value + " kg" : value + (panel.metric === "reps" ? " reps" : " sets"));
+      });
+    });
+    return parts.length ? formatDate(date, { weekday: "short", day: "numeric", month: "short" }) + " · " + parts.join(" · ") : "";
+  }
   let lastChartKey = "";
   function renderChart() {
     var model = chartModel(), key = JSON.stringify(model);
     if (key === lastChartKey) return; lastChartKey = key;
-    var area = $("#chart-area"), note = $("#chart-note"), legend = $("#chart-legend"); area.replaceChildren(); legend.replaceChildren(); note.textContent = "";
+    var area = $("#chart-area"), note = $("#chart-note"), legend = $("#chart-legend"); area.replaceChildren(); legend.replaceChildren(); note.textContent = ""; note.dataset.selected = "false";
     if (!chartPoints(model).length) { area.append(element("p", "empty", "Log an exercise to see progress.")); return; }
     var width = 320, panelHeight = 90, left = 35, right = 306;
-    var svg = svgElement("svg", { viewBox: "0 0 " + width + " " + (panelHeight * 3 + 24), class: "chart", role: "img", "aria-label": "Weekly progress for " + model.name + ". " + model.panels.map(function (panel) { return panel.label + ": " + panel.series.map(function (series) { return series.label + " " + series.points.filter(function (p) { return p.value !== null; }).map(function (p) { return formatDate(p.date, { weekday: "long" }) + " " + formatNumber(p.value); }).join(", "); }).join("; "); }).join(". ") });
+    var svg = svgElement("svg", { viewBox: "0 0 " + width + " " + (panelHeight * 3 + 24), class: "chart", role: "group", "aria-label": "Weekly progress for " + model.name + ". Select a recorded day to show exact values." });
     function x(i) { return left + (right - left) * i / 6; }
     model.panels.forEach(function (panel, k) {
       var offset = k * panelHeight, yTop = offset + 35, yBottom = offset + 77, max = panelScale(panel), points = panelPoints(panel);
@@ -873,6 +943,21 @@
       });
     });
     model.dates.forEach(function (date, i) { svg.append(svgElement("text", { x: x(i), y: panelHeight * 3 + 9, "text-anchor": "middle" }, formatDate(date, { weekday: "short" }).slice(0, 3))); });
+    var hits = [];
+    model.dates.forEach(function (date, i) {
+      var details = chartDayDetails(model, date); if (!details) return;
+      var column = (right - left) / 6;
+      var hit = svgElement("rect", { x: Math.max(0, x(i) - column / 2), y: 19, width: Math.min(width, x(i) + column / 2) - Math.max(0, x(i) - column / 2), height: panelHeight * 3 - 6, rx: 4, class: "day-hit", tabindex: 0, role: "button", "aria-label": details, "aria-pressed": "false" });
+      function activate() {
+        var selected = hit.getAttribute("aria-pressed") === "true";
+        hits.forEach(function (item) { item.setAttribute("aria-pressed", "false"); });
+        if (selected) { note.textContent = ""; note.dataset.selected = "false"; return; }
+        hit.setAttribute("aria-pressed", "true"); note.textContent = details; note.dataset.selected = "true";
+      }
+      hit.addEventListener("click", activate);
+      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+      hits.push(hit); svg.append(hit);
+    });
     area.append(svg);
     var loggedDates = new Set(chartPoints(model).map(function (point) { return point.date; })); if (loggedDates.size === 1) note.textContent = "1 logged day";
     var table = element("table", "sr-only"); table.append(element("caption", null, "Weekly progress for " + model.name));
@@ -885,10 +970,8 @@
     var stats = [["Workout days", new Set(records.map(function (r) { return r.date; })).size], ["Exercises", new Set(records.map(function (r) { return nameKey(canonicalName(r.exercise.name)); })).size], ["Sets", metrics.totalSets], ["Reps", metrics.totalReps]];
     var sessions = weekDates().filter(function (d) { return d <= todayKey() && days[d]; }).map(function (d) { return days[d].session; });
     var durations = sessions.map(function (s) { return numeric(s.duration, false); }).filter(function (v) { return v !== null; });
-    var calories = sessions.map(function (s) { return numeric(s.calories, false); }).filter(function (v) { return v !== null; });
     var rates = sessions.map(function (s) { return numeric(s.heartRate, false); }).filter(function (v) { return v !== null && v > 0; });
     if (durations.length) stats.push(["Minutes", durations.reduce(function (a, b) { return a + b; }, 0)]);
-    if (calories.length) stats.push(["Calories", calories.reduce(function (a, b) { return a + b; }, 0)]);
     if (rates.length) stats.push(["Avg. BPM", Math.round(rates.reduce(function (a, b) { return a + b; }, 0) / rates.length)]);
     return { period: formatDate(mondayOf(todayKey()), { day: "numeric", month: "short" }) + " – " + formatDate(todayKey(), { day: "numeric", month: "short" }), stats: stats, groups: groups };
   }
@@ -934,6 +1017,12 @@
   function start() {
     try { var theme = localStorage.getItem(THEME_KEY); if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme; } catch (_) { }
     updateTheme(); loadNames(); loadStore(); rememberNames(Object.keys(days).flatMap(function (key) { return days[key].exercises; }), false);
+    preferPortrait();
+    document.addEventListener("focusin", function (e) { selectNumericValue(e.target); });
+    var effortSlider = $("#session-effort");
+    ["input", "change", "click"].forEach(function (event) { effortSlider.addEventListener(event, function () { saveEffort(effortSlider.value); }); });
+    effortSlider.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); saveEffort(effortSlider.value); } });
+    $("#session-effort-clear").addEventListener("click", function () { saveEffort(""); effortSlider.focus(); });
     $("#undo-button").addEventListener("click", undoDelete);
     var toast = $("#undo-toast");
     toast.addEventListener("focusin", function () { pauseUndo("focus"); });
@@ -943,8 +1032,8 @@
     window.addEventListener("resize", updateKeyboardInset);
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", updateKeyboardInset); window.visualViewport.addEventListener("scroll", updateKeyboardInset); }
     document.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || !e.target.matches(".workout-card input") || e.target.readOnly) return;
-      var fields = $$(".workout-card input:not(:disabled):not([readonly]),.exercise-fields select:not(:disabled)");
+      if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || !e.target.matches(".workout-card input:not([type=range])") || e.target.readOnly) return;
+      var fields = $$(".workout-card input:not([type=range]):not(:disabled):not([readonly]),.exercise-fields select:not(:disabled)");
       var next = fields[fields.indexOf(e.target) + 1]; e.preventDefault();
       if (next) next.focus(); else e.target.blur();
     });
@@ -962,7 +1051,7 @@
     $("#summary-close").addEventListener("click", function () { dialog.close(); }); dialog.addEventListener("close", function () { $("#summary-open").focus(); });
     $("#share-day").addEventListener("click", function () {
       var day = getDay(selectedDate); var lines = day.exercises.filter(function (ex) { return !validateExercise(ex); }).map(function (ex) { var m = calculateExercise(ex); return canonicalName(ex.name) + " · " + ex.equipment + " · " + m.totalSets + " sets · " + m.totalReps + " reps" + (m.highestWeight === null ? "" : " · " + formatNumber(m.highestWeight) + " kg max"); });
-      if (day.exercises.some(function (ex) { return normalizeText(ex.name) && validateExercise(ex); })) lines.push("Incomplete entries omitted."); if (numeric(day.session.duration, false) !== null) lines.push(day.session.duration + " min"); if (numeric(day.session.heartRate, false) > 0) lines.push(day.session.heartRate + " bpm"); shareImage(formatDate(selectedDate, { weekday: "short", day: "numeric", month: "long" }), lines, "workout-" + selectedDate + ".png");
+      if (day.exercises.some(function (ex) { return normalizeText(ex.name) && validateExercise(ex); })) lines.push("Incomplete entries omitted."); if (numeric(day.session.duration, false) !== null) lines.push(day.session.duration + " min"); if (numeric(day.session.heartRate, false) > 0) lines.push(day.session.heartRate + " bpm"); if (normalizeEffort(day.session.effort)) lines.push("Session effort: " + effortLabel(day.session.effort)); shareImage(formatDate(selectedDate, { weekday: "short", day: "numeric", month: "long" }), lines, "workout-" + selectedDate + ".png");
     });
     $("#share-chart").addEventListener("click", function () { var m = chartModel(); shareImage("Weekly progress", [m.name || "No exercises logged"], "weekly-progress.png", chartPoints(m).length ? m : null); });
     $("#share-summary").addEventListener("click", function () { var m = summaryModel(); var lines = [m.period].concat(m.stats.map(function (s) { return s[0] + ": " + formatNumber(s[1]); }), m.groups.map(function (g) { return g.name + " · " + g.equipment + " · " + g.metrics.totalSets + " sets · " + g.metrics.totalReps + " reps" + (g.metrics.highestWeight === null ? "" : " · " + formatNumber(g.metrics.highestWeight) + " kg max"); })); shareImage("Weekly summary", lines, "weekly-summary.png"); });

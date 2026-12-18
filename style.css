@@ -740,3 +740,103 @@
             line-height: 1.2
         }
     }
+
+    /* Optional descriptive session feedback — no preselected or target score. */
+    .session-feedback {
+        border-top: 1px solid var(--line);
+        padding: 7px 0 10px;
+        margin-top: 2px
+    }
+
+    .feedback-heading {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+        font-size: 13px;
+        font-weight: 600
+    }
+
+    #session-effort-value {
+        margin-left: auto;
+        color: var(--muted);
+        font-weight: 500;
+        text-align: right
+    }
+
+    #session-effort-clear {
+        min-width: 44px;
+        width: 44px;
+        height: 44px
+    }
+
+    #session-effort {
+        appearance: auto;
+        -webkit-appearance: auto;
+        width: 100%;
+        min-height: 44px;
+        height: 44px;
+        padding: 0;
+        margin: 0;
+        accent-color: var(--accent);
+        background: transparent;
+        border: 0;
+        display: block;
+        cursor: pointer
+    }
+
+    #session-effort[data-empty=true] {
+        accent-color: var(--muted);
+        opacity: .65
+    }
+
+    .feedback-labels {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.15;
+        overflow-wrap: anywhere
+    }
+
+    .chart .day-hit {
+        fill: transparent;
+        stroke: transparent;
+        cursor: pointer;
+        touch-action: manipulation
+    }
+
+    .chart .day-hit[aria-pressed=true] {
+        fill: var(--accent);
+        fill-opacity: .08;
+        stroke: var(--accent);
+        stroke-opacity: .7;
+        stroke-width: 1
+    }
+
+    .chart .day-hit:focus-visible {
+        outline: none;
+        stroke: var(--accent);
+        stroke-width: 1.8
+    }
+
+    #chart-note[data-selected=true] {
+        margin-top: 6px;
+        padding: 8px;
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--ink);
+        overflow-wrap: anywhere
+    }
+
+    /* Preserve access if a tab or device does not honour the portrait preference. */
+    @media(orientation:landscape) and (max-height:500px) {
+        main {
+            max-width: 540px;
+            margin-inline: auto
+        }
+    }
