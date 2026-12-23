@@ -97,8 +97,8 @@ assert.equal(migrated.api.calculateRecords(migrated.api.allWorkoutRecords()).tot
 
 // Verify Calories, Duration, and Avg BPM appear in Weekly Summary
 const summaryStats = migrated.api.summaryModel().stats;
-assert.deepEqual(n(summaryStats.find(s => s[0] === "Minutes")), ["Minutes", 36]);
-assert.deepEqual(n(summaryStats.find(s => s[0] === "Calories")), ["Calories", 35]);
+assert.deepEqual(n(summaryStats.find(s => s[0] === "Avg. min")), ["Avg. min", 36]);
+assert.deepEqual(n(summaryStats.find(s => s[0] === "Avg. kcal")), ["Avg. kcal", 35]);
 assert.deepEqual(n(summaryStats.find(s => s[0] === "Avg. BPM")), ["Avg. BPM", 85]);
 
 // Verify reload idempotence

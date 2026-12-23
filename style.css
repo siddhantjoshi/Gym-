@@ -276,13 +276,13 @@ select[aria-invalid="true"] {
 }
 
 /* ==========================================================================
-   5. Session Metric Cards & Effort Slider
+   5. Session Metric Cards & Compact Effort Slider
    ========================================================================== */
 .session-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .session-fields .field {
@@ -310,13 +310,13 @@ select[aria-invalid="true"] {
 
 .session-feedback {
   border-top: 1px solid var(--line);
-  padding: 8px 0 10px;
+  padding: 6px 0 4px;
 }
 
 .feedback-heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 32px;
   font-size: 13px;
   font-weight: 600;
@@ -328,12 +328,40 @@ select[aria-invalid="true"] {
   font-weight: 500;
 }
 
+.effort-clear {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  font-size: 16px;
+}
+
+.effort-slider-wrap {
+  position: relative;
+  padding-top: 2px;
+}
+
+.effort-tooltip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+}
+
 #session-effort {
   appearance: auto;
   -webkit-appearance: auto;
   width: 100%;
-  min-height: 44px;
-  height: 44px;
+  min-height: 36px;
+  height: 36px;
   padding: 0;
   accent-color: var(--accent);
   background: transparent;
@@ -346,47 +374,64 @@ select[aria-invalid="true"] {
   opacity: 0.65;
 }
 
-.feedback-labels {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 10px;
-}
-
 /* ==========================================================================
-   6. Weekday Circle Strip
+   6. Fluid Square/Rectangle Weekday Strip (Zero Overlap at 320px+)
    ========================================================================== */
 .week-footer {
   border-top: 1px solid var(--line);
   padding-top: 10px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) 40px;
   align-items: center;
   gap: 6px;
 }
 
+.week-footer .share-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+}
+
 .week-days {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
+  width: 100%;
+  min-width: 0;
 }
 
 .week-day {
   border: 1.5px solid var(--line-strong);
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
+  border-radius: 8px;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
   background: transparent;
   color: var(--muted);
   padding: 0;
+  font-size: 12px;
   font-weight: 600;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
+}
+
+.week-day .day-med {
+  display: none;
+}
+
+@media (min-width: 440px) {
+  .week-day {
+    font-size: 13px;
+  }
+
+  .week-day .day-short {
+    display: none;
+  }
+
+  .week-day .day-med {
+    display: inline;
+  }
 }
 
 .week-day.is-logged {
@@ -624,13 +669,6 @@ dialog::backdrop {
   color: var(--muted);
 }
 
-.summary-share {
-  display: flex;
-  justify-content: flex-end;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-}
-
 /* ==========================================================================
    8. Undo Toast & Responsive Breakpoints
    ========================================================================== */
@@ -692,12 +730,15 @@ dialog::backdrop {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 350px) {
+  .app-card {
+    padding: 12px;
+  }
+
   .week-day {
-    width: 34px;
     height: 34px;
     min-height: 34px;
-    font-size: 13px;
+    font-size: 11px;
   }
 }
 

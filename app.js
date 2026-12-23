@@ -22,6 +22,8 @@
     "Other"
   ];
   var EFFORT_LABELS = ["Very easy", "Easy", "Moderate", "Hard", "Very hard"];
+  var DAY_SHORT = ["M", "T", "W", "Th", "F", "S", "Su"];
+  var DAY_MED = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
   var $ = function (selector, root) { return (root || document).querySelector(selector); };
   var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
@@ -130,6 +132,17 @@
   function formatNumber(value) {
     if (!Number.isFinite(value)) return "—";
     return Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000);
+  }
+
+  function averageRounded(values) {
+    if (!values.length) return null;
+    return Math.round(values.reduce(function (a, b) { return a + b; }, 0) / values.length);
+  }
+
+  function triggerHaptic(ms) {
+    try {
+      if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(ms || 10);
+    } catch (_) { }
   }
 
   var dateFormatters = new Map();
@@ -425,7 +438,6 @@
     return days[key];
   }
 
-  // Returns dates from previous weeks that still have logged data
   function oldWeekDates() {
     var currentMonday = mondayOf(todayKey());
     return Object.keys(days).sort().filter(function (date) {
@@ -433,7 +445,6 @@
     });
   }
 
-  // Clears all workout logs older than the current Monday while keeping permanent exercise names
   function flushOldWeeks() {
     var oldDates = oldWeekDates();
     if (!oldDates.length) return false;
@@ -837,14 +848,16 @@
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
   }
 
+  // Weekly summary uses averages for duration, calories, and heart rate
   function summaryModel(customDates) {
     var dates = customDates || weekDates().filter(function (d) { return d <= todayKey(); });
     var records = customDates ? recordsForDates(dates) : weekRecords();
     var groups = summaryGroups(records);
     var metrics = calculateRecords(records);
 
+    var workoutDays = new Set(records.map(function (r) { return r.date; }));
     var stats = [
-      ["Workout days", new Set(records.map(function (r) { return r.date; })).size],
+      ["Workout days", workoutDays.size],
       ["Exercises", new Set(records.map(function (r) { return nameKey(canonicalName(r.exercise.name)); })).size],
       ["Sets", metrics.totalSets],
       ["Reps", metrics.totalReps]
@@ -855,15 +868,22 @@
     var calories = sessions.map(function (s) { return numeric(s.legacyCalories, false); }).filter(function (v) { return v !== null; });
     var rates = sessions.map(function (s) { return numeric(s.heartRate, false); }).filter(function (v) { return v !== null && v > 0; });
 
-    if (durations.length) stats.push(["Minutes", durations.reduce(function (a, b) { return a + b; }, 0)]);
-    if (calories.length) stats.push(["Calories", calories.reduce(function (a, b) { return a + b; }, 0)]);
-    if (rates.length) stats.push(["Avg. BPM", Math.round(rates.reduce(function (a, b) { return a + b; }, 0) / rates.length)]);
+    var avgDuration = averageRounded(durations);
+    var avgCalories = averageRounded(calories);
+    var avgBpm = averageRounded(rates);
+
+    if (avgDuration !== null) stats.push(["Avg. min", avgDuration]);
+    if (avgCalories !== null) stats.push(["Avg. kcal", avgCalories]);
+    if (avgBpm !== null) stats.push(["Avg. BPM", avgBpm]);
 
     var start = dates[0] || mondayOf(todayKey());
     var end = dates[dates.length - 1] || todayKey();
     return {
       period: formatDate(start, { day: "numeric", month: "short" }) + " – " + formatDate(end, { day: "numeric", month: "short" }),
+      anchorDate: start,
+      loggedDates: workoutDays,
       stats: stats,
+      averages: { duration: avgDuration, calories: avgCalories, heartRate: avgBpm },
       groups: groups
     };
   }
@@ -881,7 +901,7 @@
   function icon(name) {
     var paths = {
       share: '<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l-2-2"/>',
       moon: '<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>'
     };
     return '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths[name] + "</svg>";
@@ -1003,7 +1023,6 @@
     });
   }
 
-  // Undo toast timer state
   var pendingDeletes = [];
   var undoTimer = 0;
   var undoRemaining = 5000;
@@ -1340,8 +1359,9 @@
       var selected = date === selectedDate;
       var button = strip.children[i];
       if (!button) {
-        button = element("button", "week-day", formatDate(date, { weekday: "narrow" }));
+        button = element("button", "week-day");
         button.type = "button";
+        button.append(element("span", "day-short", DAY_SHORT[i]), element("span", "day-med", DAY_MED[i]));
         button.addEventListener("click", function () { selectedDate = date; renderDay(); });
         strip.append(button);
       }
@@ -1355,6 +1375,18 @@
         (logged ? ", workout logged" : date > todayKey() ? ", upcoming" : ", no workout logged")
       );
     });
+  }
+
+  function updateEffortTooltip(show) {
+    var slider = $("#session-effort");
+    var tip = $("#session-effort-tooltip");
+    if (!slider || !tip) return;
+    if (!show) { tip.hidden = true; return; }
+    var val = Number(slider.value) || 3;
+    var pct = ((val - 1) / 4) * 100;
+    tip.textContent = effortLabel(String(val));
+    tip.style.left = "calc(" + pct + "% + " + (10 - pct * 0.2) + "px)";
+    tip.hidden = false;
   }
 
   function renderEffort() {
@@ -1372,6 +1404,7 @@
     var next = normalizeEffort(value);
     if (normalizeEffort(day.session.effort) === next) return;
     day.session.effort = next;
+    triggerHaptic(10);
     renderEffort();
     commit();
   }
@@ -1581,7 +1614,7 @@
     });
 
     model.dates.forEach(function (date, i) {
-      svg.append(svgElement("text", { x: x(i), y: panelHeight * 3 + 9, "text-anchor": "middle" }, formatDate(date, { weekday: "short" }).slice(0, 3)));
+      svg.append(svgElement("text", { x: x(i), y: panelHeight * 3 + 9, "text-anchor": "middle" }, DAY_MED[i]));
     });
 
     var hits = [];
@@ -1661,7 +1694,7 @@
   }
 
   /* ==========================================================================
-     8. PNG Export (Dashboard Daily Card + Chart / Summary Share)
+     8. PNG Exports (Daily Dashboard Card, Weekly Summary Card & Chart)
      ========================================================================== */
   function exportCanvas(canvas, filename) {
     canvas.toBlob(async function (blob) {
@@ -1696,60 +1729,110 @@
     ctx.closePath();
   }
 
-  // Draws the dashboard-style Daily Workout PNG (4-col table + 3 stat cards + 7-day strip)
+  function drawWeekdayPills(ctx, dates, activeFn, loggedFn, y, padX, width, colors) {
+    var gap = 12;
+    var pillW = (width - padX * 2 - gap * 6) / 7;
+    var pillH = 44;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    dates.forEach(function (d, i) {
+      var x = padX + i * (pillW + gap);
+      var isActive = activeFn(d);
+      var isLogged = loggedFn(d);
+
+      drawRoundRect(ctx, x, y, pillW, pillH, 10);
+      if (isActive) {
+        ctx.fillStyle = colors.ink;
+        ctx.fill();
+        ctx.fillStyle = colors.bg;
+      } else {
+        ctx.strokeStyle = isLogged ? colors.muted : colors.lineStrong;
+        ctx.lineWidth = isLogged ? 2.5 : 1.5;
+        ctx.stroke();
+        ctx.fillStyle = isLogged ? colors.ink : colors.muted;
+      }
+      ctx.font = (isActive ? "700" : "500") + " 20px system-ui, -apple-system, sans-serif";
+      ctx.fillText(DAY_MED[i], x + pillW / 2, y + pillH / 2 + 1);
+    });
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function themeColors() {
+    var css = getComputedStyle(document.documentElement);
+    return {
+      bg: css.getPropertyValue("--bg").trim() || "#111318",
+      cardBg: css.getPropertyValue("--field").trim() || "#222630",
+      ink: css.getPropertyValue("--ink").trim() || "#eff0f3",
+      muted: css.getPropertyValue("--muted").trim() || "#a2a7b2",
+      line: css.getPropertyValue("--line").trim() || "#2b303a",
+      lineStrong: css.getPropertyValue("--line-strong").trim() || "#424956"
+    };
+  }
+
+  // Daily Dashboard PNG (with top-right Effort pill & rectangular weekday strip)
   function shareDailyCard(date, day) {
     var validExercises = day.exercises.filter(function (ex) { return !validateExercise(ex); });
-    var rowHeight = 68;
-    var padX = 48;
-    var width = 900;
-    var tableTop = 148;
+    var rowHeight = 68, padX = 48, width = 900, tableTop = 148;
     var tableHeight = 44 + Math.max(1, validExercises.length) * rowHeight;
-    var cardsTop = tableTop + tableHeight + 36;
-    var cardHeight = 148;
-    var weekTop = cardsTop + cardHeight + 48;
-    var height = weekTop + 96;
+    var cardsTop = tableTop + tableHeight + 36, cardHeight = 148;
+    var weekTop = cardsTop + cardHeight + 44, height = weekTop + 88;
 
     var canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     var ctx = canvas.getContext("2d");
-    var css = getComputedStyle(document.documentElement);
+    var c = themeColors();
 
-    var bg = css.getPropertyValue("--bg").trim() || "#111318";
-    var cardBg = css.getPropertyValue("--field").trim() || "#222630";
-    var ink = css.getPropertyValue("--ink").trim() || "#eff0f3";
-    var muted = css.getPropertyValue("--muted").trim() || "#a2a7b2";
-    var line = css.getPropertyValue("--line").trim() || "#2b303a";
-    var lineStrong = css.getPropertyValue("--line-strong").trim() || "#424956";
-
-    ctx.fillStyle = bg;
+    ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, width, height);
 
     // Date Header
-    ctx.fillStyle = ink;
+    ctx.fillStyle = c.ink;
     ctx.font = "700 46px system-ui, -apple-system, sans-serif";
-    ctx.fillText(formatDate(date, { weekday: "long", day: "numeric", month: "short" }), padX, 88, width - padX * 2);
+    ctx.fillText(formatDate(date, { weekday: "long", day: "numeric", month: "short" }), padX, 88, width - padX * 2 - 200);
+
+    // Optional Top-Right Session Effort Pill
+    var effort = normalizeEffort(day.session.effort);
+    if (effort) {
+      var badgeText = effortLabel(effort).toUpperCase();
+      ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+      var badgeW = ctx.measureText(badgeText).width + 36;
+      var badgeX = width - padX - badgeW;
+      ctx.fillStyle = c.cardBg;
+      drawRoundRect(ctx, badgeX, 52, badgeW, 42, 21);
+      ctx.fill();
+      ctx.strokeStyle = c.lineStrong;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = c.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeText, badgeX + badgeW / 2, 74);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
 
     // Table Columns
     var colExercise = padX, colReps = 420, colEquip = 540, colKg = 730;
-    ctx.fillStyle = muted;
+    ctx.fillStyle = c.muted;
     ctx.font = "600 18px system-ui, -apple-system, sans-serif";
     ctx.fillText("EXERCISE", colExercise, tableTop);
     ctx.fillText("REPS-SETS", colReps, tableTop);
     ctx.fillText("EQUIPMENT", colEquip, tableTop);
     ctx.fillText("KG", colKg, tableTop);
 
-    ctx.strokeStyle = line;
+    ctx.strokeStyle = c.line;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, tableTop + 18);
     ctx.lineTo(width - padX, tableTop + 18);
     ctx.stroke();
 
-    // Exercise Rows
     ctx.font = "500 24px system-ui, -apple-system, sans-serif";
     if (!validExercises.length) {
-      ctx.fillStyle = muted;
+      ctx.fillStyle = c.muted;
       ctx.fillText("No exercises logged", colExercise, tableTop + 62);
     } else {
       validExercises.forEach(function (ex, i) {
@@ -1759,13 +1842,13 @@
         var repsSets = uniformReps ? uniformReps + "-" + m.totalSets : m.totalReps + " (" + m.totalSets + ")";
         var kgText = m.bodyweight || m.highestWeight === null ? "—" : formatNumber(m.highestWeight) + " kg";
 
-        ctx.fillStyle = ink;
+        ctx.fillStyle = c.ink;
         ctx.fillText(canonicalName(ex.name).toUpperCase(), colExercise, y, colReps - colExercise - 20);
         ctx.fillText(repsSets, colReps, y, colEquip - colReps - 16);
         ctx.fillText(ex.equipment, colEquip, y, colKg - colEquip - 16);
         ctx.fillText(kgText, colKg, y, width - padX - colKg);
 
-        ctx.strokeStyle = line;
+        ctx.strokeStyle = c.line;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(padX, y + 24);
@@ -1775,58 +1858,168 @@
     }
 
     // 3 Stat Cards
-    var cardGap = 20;
-    var cardWidth = (width - padX * 2 - cardGap * 2) / 3;
+    var cardGap = 20, cardWidth = (width - padX * 2 - cardGap * 2) / 3;
     var stats = [
       { value: numeric(day.session.duration, false) !== null ? day.session.duration : "—", label: "min · Duration" },
       { value: numeric(day.session.legacyCalories, false) !== null ? day.session.legacyCalories : "—", label: "kcal · Calories" },
-      { value: numeric(day.session.heartRate, false) > 0 ? day.session.heartRate : "—", label: "bpm · Heart rate" }
+      { value: numeric(day.session.heartRate, false) > 0 ? day.session.heartRate : "—", label: "bpm · Avg heart rate" }
     ];
 
     stats.forEach(function (stat, i) {
       var cx = padX + i * (cardWidth + cardGap);
-      ctx.fillStyle = cardBg;
+      ctx.fillStyle = c.cardBg;
       drawRoundRect(ctx, cx, cardsTop, cardWidth, cardHeight, 20);
       ctx.fill();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = ink;
+      ctx.fillStyle = c.ink;
       ctx.font = "700 44px system-ui, -apple-system, sans-serif";
       ctx.fillText(String(stat.value), cx + cardWidth / 2, cardsTop + 72, cardWidth - 24);
 
-      ctx.fillStyle = muted;
+      ctx.fillStyle = c.muted;
       ctx.font = "500 20px system-ui, -apple-system, sans-serif";
       ctx.fillText(stat.label, cx + cardWidth / 2, cardsTop + 112, cardWidth - 24);
     });
 
-    // 7-Day Weekday Circle Strip
-    var dates = weekDates(date);
-    var radius = 26, circleGap = 14;
+    drawWeekdayPills(ctx, weekDates(date), function (d) { return d === date; }, validWorkoutDate, weekTop, padX, width, c);
+    exportCanvas(canvas, "workout-" + date + ".png");
+  }
+
+  // Dashboard Weekly Summary PNG (4 top cards + exercise table + 3 average cards + streak)
+  function shareWeeklyCard(mode) {
+    var isPrevious = mode === "previous";
+    var m = isPrevious ? summaryModel(oldWeekDates()) : summaryModel();
+    var padX = 48, width = 900, rowHeight = 64;
+    var topCardsY = 128, topCardH = 126;
+    var tableTop = topCardsY + topCardH + 54;
+    var tableHeight = 40 + Math.max(1, m.groups.length) * rowHeight;
+    var avgCardsY = tableTop + tableHeight + 36, avgCardH = 136;
+    var weekTop = avgCardsY + avgCardH + 40;
+    var height = weekTop + 84;
+
+    var canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext("2d");
+    var c = themeColors();
+
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    // Header + Date Range Pill
+    ctx.fillStyle = c.ink;
+    ctx.font = "700 44px system-ui, -apple-system, sans-serif";
+    ctx.fillText(isPrevious ? "Last Week Summary" : "Weekly Summary", padX, 82);
+
+    ctx.font = "500 20px system-ui, -apple-system, sans-serif";
+    var pillW = ctx.measureText(m.period).width + 36;
+    var pillX = width - padX - pillW;
+    ctx.fillStyle = c.cardBg;
+    drawRoundRect(ctx, pillX, 46, pillW, 42, 21);
+    ctx.fill();
+    ctx.fillStyle = c.muted;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    dates.forEach(function (d, i) {
-      var cx = padX + radius + i * (radius * 2 + circleGap);
-      var cy = weekTop + radius;
-      var isSelected = d === date;
-      var isLogged = validWorkoutDate(d);
+    ctx.fillText(m.period, pillX + pillW / 2, 68);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      if (isSelected) {
-        ctx.fillStyle = ink;
-        ctx.fill();
-        ctx.fillStyle = bg;
-      } else {
-        ctx.strokeStyle = isLogged ? muted : lineStrong;
-        ctx.lineWidth = isLogged ? 2.5 : 1.5;
+    // Top 4 Stat Cards
+    var topGap = 16, topCardW = (width - padX * 2 - topGap * 3) / 4;
+    m.stats.slice(0, 4).forEach(function (stat, i) {
+      var cx = padX + i * (topCardW + topGap);
+      ctx.fillStyle = c.cardBg;
+      drawRoundRect(ctx, cx, topCardsY, topCardW, topCardH, 18);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = c.ink;
+      ctx.font = "700 40px system-ui, -apple-system, sans-serif";
+      ctx.fillText(formatNumber(stat[1]), cx + topCardW / 2, topCardsY + 62, topCardW - 16);
+
+      ctx.fillStyle = c.muted;
+      ctx.font = "500 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText(stat[0], cx + topCardW / 2, topCardsY + 98, topCardW - 16);
+    });
+    ctx.textAlign = "left";
+
+    // Exercise Table
+    var colEx = padX, colEq = 410, colSR = 590, colKg = 740;
+    ctx.fillStyle = c.muted;
+    ctx.font = "600 17px system-ui, -apple-system, sans-serif";
+    ctx.fillText("EXERCISE", colEx, tableTop);
+    ctx.fillText("EQUIPMENT", colEq, tableTop);
+    ctx.fillText("SETS-REPS", colSR, tableTop);
+    ctx.fillText("MAX KG", colKg, tableTop);
+
+    ctx.strokeStyle = c.line;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padX, tableTop + 16);
+    ctx.lineTo(width - padX, tableTop + 16);
+    ctx.stroke();
+
+    ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+    if (!m.groups.length) {
+      ctx.fillStyle = c.muted;
+      ctx.fillText("No exercises logged", colEx, tableTop + 58);
+    } else {
+      m.groups.forEach(function (g, i) {
+        var y = tableTop + 56 + i * rowHeight;
+        var maxKg = g.metrics.highestWeight === null ? "—" : formatNumber(g.metrics.highestWeight) + " kg";
+        ctx.fillStyle = c.ink;
+        ctx.fillText(g.name.toUpperCase(), colEx, y, colEq - colEx - 16);
+        ctx.fillText(g.equipment, colEq, y, colSR - colEq - 16);
+        ctx.fillText(g.metrics.totalSets + "-" + g.metrics.totalReps, colSR, y, colKg - colSR - 16);
+        ctx.fillText(maxKg, colKg, y, width - padX - colKg);
+
+        ctx.strokeStyle = c.line;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y + 22);
+        ctx.lineTo(width - padX, y + 22);
         ctx.stroke();
-        ctx.fillStyle = isLogged ? ink : muted;
-      }
-      ctx.font = (isSelected ? "700" : "500") + " 20px system-ui, -apple-system, sans-serif";
-      ctx.fillText(formatDate(d, { weekday: "narrow" }), cx, cy + 1);
+      });
+    }
+
+    // 3 Average Session Cards
+    var avgGap = 20, avgCardW = (width - padX * 2 - avgGap * 2) / 3;
+    var avgCards = [
+      { value: m.averages.duration !== null ? m.averages.duration : "—", label: "min · Avg duration" },
+      { value: m.averages.calories !== null ? m.averages.calories : "—", label: "kcal · Avg calories" },
+      { value: m.averages.heartRate !== null ? m.averages.heartRate : "—", label: "bpm · Avg heart rate" }
+    ];
+
+    avgCards.forEach(function (card, i) {
+      var cx = padX + i * (avgCardW + avgGap);
+      ctx.fillStyle = c.cardBg;
+      drawRoundRect(ctx, cx, avgCardsY, avgCardW, avgCardH, 18);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = c.ink;
+      ctx.font = "700 40px system-ui, -apple-system, sans-serif";
+      ctx.fillText(String(card.value), cx + avgCardW / 2, avgCardsY + 66, avgCardW - 20);
+
+      ctx.fillStyle = c.muted;
+      ctx.font = "500 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText(card.label, cx + avgCardW / 2, avgCardsY + 104, avgCardW - 20);
     });
 
-    exportCanvas(canvas, "workout-" + date + ".png");
+    // Bottom 7-Day Streak Strip (all logged days highlighted)
+    var streakDates = weekDates(m.anchorDate);
+    drawWeekdayPills(
+      ctx,
+      streakDates,
+      function (d) { return m.loggedDates.has(d); },
+      function (d) { return m.loggedDates.has(d); },
+      weekTop,
+      padX,
+      width,
+      c
+    );
+
+    exportCanvas(canvas, "weekly-summary.png");
   }
 
   function shareImage(title, lines, filename, chart) {
@@ -1902,25 +2095,13 @@
         });
       });
 
-      chart.dates.forEach(function (date, i) {
+      chart.dates.forEach(function (_, i) {
         ctx.fillStyle = css.getPropertyValue("--ink");
-        ctx.fillText(formatDate(date, { weekday: "short" }), x(i) - 25, y0 + panelH * 3 + 10, 85);
+        ctx.fillText(DAY_MED[i], x(i) - 25, y0 + panelH * 3 + 10, 85);
       });
     }
 
     exportCanvas(canvas, filename);
-  }
-
-  function exportSummary(mode) {
-    var m = mode === "previous" ? summaryModel(oldWeekDates()) : summaryModel();
-    var lines = [m.period].concat(
-      m.stats.map(function (s) { return s[0] + ": " + formatNumber(s[1]); }),
-      m.groups.map(function (g) {
-        return g.name + " · " + g.equipment + " · " + g.metrics.totalSets + " sets · " + g.metrics.totalReps + " reps" +
-          (g.metrics.highestWeight === null ? "" : " · " + formatNumber(g.metrics.highestWeight) + " kg max");
-      })
-    );
-    shareImage(mode === "previous" ? "Last week's summary" : "Weekly summary", lines, "weekly-summary.png");
   }
 
   /* ==========================================================================
@@ -1975,16 +2156,24 @@
     loadStore();
     rememberNames(Object.keys(days).flatMap(function (key) { return days[key].exercises; }), false);
 
-    // Block iOS Safari pinch-to-zoom gestures in PWA mode
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
     document.addEventListener("focusin", function (e) { selectNumericValue(e.target); });
 
-    // Effort slider
+    // Effort slider with floating tooltip + haptics
     var effortSlider = $("#session-effort");
-    ["input", "change", "click"].forEach(function (ev) {
-      effortSlider.addEventListener(ev, function () { saveEffort(effortSlider.value); });
+    effortSlider.addEventListener("input", function () {
+      saveEffort(effortSlider.value);
+      updateEffortTooltip(true);
     });
-    $("#session-effort-clear").addEventListener("click", function () { saveEffort(""); effortSlider.focus(); });
+    effortSlider.addEventListener("pointerdown", function () { updateEffortTooltip(true); });
+    ["pointerup", "pointercancel", "blur", "change"].forEach(function (ev) {
+      effortSlider.addEventListener(ev, function () { updateEffortTooltip(false); });
+    });
+    $("#session-effort-clear").addEventListener("click", function () {
+      saveEffort("");
+      updateEffortTooltip(false);
+      effortSlider.focus();
+    });
 
     // Undo toast
     $("#undo-button").addEventListener("click", undoDelete);
@@ -1994,7 +2183,7 @@
     toast.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pauseUndo("hover"); });
     toast.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") unpauseUndo("hover"); });
 
-    // Keyboard inset & Enter-to-next-field navigation
+    // Keyboard inset & Enter-to-next-field
     window.addEventListener("resize", updateKeyboardInset);
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", updateKeyboardInset);
@@ -2030,7 +2219,7 @@
       inputs[inputs.length - 1].focus();
     });
 
-    // Session metrics: Duration, Calories, Heart Rate
+    // Session metrics
     [["duration", "duration"], ["calories", "legacyCalories"], ["heart-rate", "heartRate"]].forEach(function (pair) {
       $("#" + pair[0]).addEventListener("input", function (e) {
         getDay(selectedDate).session[pair[1]] = e.target.value;
@@ -2039,13 +2228,13 @@
       });
     });
 
-    // Chart exercise selector
+    // Chart selector
     $("#chart-exercise").addEventListener("change", function (e) {
       selectedExercise = e.target.value;
       renderChart();
     });
 
-    // Weekly Summary & Monday New-Week Reset modal
+    // Weekly Summary & Monday Reset Modal
     var dialog = $("#summary-dialog");
     $("#summary-open").addEventListener("click", function () {
       renderSummary("current");
@@ -2055,7 +2244,7 @@
     $("#summary-close").addEventListener("click", function () { dialog.close(); });
     dialog.addEventListener("close", function () { $("#summary-open").focus(); });
 
-    $("#summary-reset-share").addEventListener("click", function () { exportSummary("previous"); });
+    $("#summary-reset-share").addEventListener("click", function () { shareWeeklyCard("previous"); });
     $("#summary-reset-confirm").addEventListener("click", function () {
       flushOldWeeks();
       dialog.close();
@@ -2063,21 +2252,16 @@
     });
 
     // Share buttons
-    $("#share-day").addEventListener("click", function () {
-      shareDailyCard(selectedDate, getDay(selectedDate));
-    });
+    $("#share-day").addEventListener("click", function () { shareDailyCard(selectedDate, getDay(selectedDate)); });
     $("#share-chart").addEventListener("click", function () {
       var m = chartModel();
       shareImage("Weekly progress", [m.name || "No exercises logged"], "weekly-progress.png", chartPoints(m).length ? m : null);
     });
-    $("#share-summary").addEventListener("click", function () {
-      exportSummary(summaryMode);
-    });
+    $("#share-summary").addEventListener("click", function () { shareWeeklyCard(summaryMode); });
 
     renderDay();
     loadCatalogue();
 
-    // Prompt to share & flush if previous-week workouts exist
     if (oldWeekDates().length) {
       renderSummary("previous");
       dialog.showModal();
