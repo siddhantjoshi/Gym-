@@ -1,76 +1,45 @@
 # Gym Log
 
-A lightweight, mobile-first Progressive Web App
-for recording and reviewing workout history.
+A lightweight, mobile-first Progressive Web App (PWA) for logging weekly workouts, tracking progress, and exporting clean summary cards.
 
-Gym Log runs entirely in the browser without
-requiring a backend, user account or external API.
+Gym Log runs entirely in the browser with zero backend, user accounts, or external APIs.
 
 ## Features
 
-- Independent sets, repetitions, equipment and
-  weight input fields.
-- Individual set-by-set recording.
-- Static catalogue of 132 exercises.
-- Intelligent exercise autocomplete and aliases.
-- Favourite and custom exercises.
-- Equipment autofill.
-- Historical workout records.
-- Exercise-specific analytics.
-- Compact workout summaries.
-- JSON backup and restore.
-- PNG image exports.
-- Light and dark themes.
-- Offline operation and PWA installation.
-- Accessible controls and keyboard navigation.
+- **Fast Daily Logging:** Independent fields for reps, sets, equipment, and weight (`kg`), with instant validation and an undo toast for accidental deletes.
+- **Session Metrics:** Track duration (`min`), calories burned (`kcal`), heart rate (`bpm`), and optional session effort.
+- **Smart Exercise Autocomplete:** 132-exercise static catalogue with alias and typo matching, automatic equipment selection, and permanent memory for custom exercises.
+- **Weekly Auto-Flush:** Daily logs stay scoped to the current week (Monday–Sunday). When a new week begins, a prompt opens last week's summary so you can share or save it before clearing old logs.
+- **Dashboard PNG Exports:** Share your daily workout as a formatted PNG card (4-column table, 3 metric cards, and 7-day weekday strip), plus PNG exports for weekly progress charts and the weekly summary.
+- **Weekly Analytics:** Interactive SVG progress charts (highest weight, total reps, total sets) and a Weekly Summary modal.
+- **Mobile-First PWA + Desktop Fluidity:** Pinch-to-zoom locked for a native mobile feel, with a responsive 2-column dashboard on desktop screens powered by Bootstrap 5 CSS and custom theme tokens.
+- **Offline Ready & Themeable:** Full offline caching via Service Worker (`sw.js`) with light and dark modes.
 
 ## Architecture
 
-- index.html: Interface and styling.
-- app.js: Application logic and calculations.
-- exercises.json: Static exercise catalogue.
-- manifest.json: PWA metadata.
-- sw.js: Offline caching and cache versioning.
+- `index.html` — Semantic layout using Bootstrap 5 CSS and native `<dialog>` modals.
+- `style.css` — Light/dark theme tokens, PWA viewport lock, circular weekday strip, and responsive overrides.
+- `app.js` — Application state, local storage persistence, autocomplete, analytics, weekly flush, and Canvas PNG exports.
+- `exercises.json` — Static catalogue of 132 exercises with aliases and canonical equipment types.
+- `manifest.json` — PWA metadata and icons.
+- `sw.js` — Versioned offline application shell (`gym-log-v16`) and Bootstrap CSS caching.
+- `regression-tests.cjs` — Zero-dependency Node.js test suite for data logic, weekly flush, and service-worker caching.
+- `.github/workflows/static.yml` — Automated CI test run and GitHub Pages deployment.
+- `.vscode/settings.json` — Format-on-save and 2-space indentation rules.
 
-## Data and privacy
+## Data & Privacy
 
-Workout records are stored locally on the device.
+All workout data stays strictly on your device in `localStorage`. Nothing is sent to any server.
 
 Storage keys:
-
-- gymlog:v3
-- gymlog:v2:backup
-- gymlog:exercise-names
-- gymlog:exercise-favorites
-- gymlog:theme
-
-Historical records are retained across weeks.
-Incomplete entries remain editable but are
-excluded from workout analytics.
-
-No personal workout information is transmitted
-to an application server.
-
-Users can export a JSON backup to preserve or
-transfer their records.
-
-## Deployment
-
-The application is deployed as a static website
-using GitHub Pages.
-
-Deploy index.html, app.js, exercises.json and
-sw.js together.
-
-Increment the service-worker cache version
-whenever cached application files are updated.
+- `gymlog:v3` — Active weekly workout logs.
+- `gymlog:v2:backup` — Preserved backup if migrated from v2.
+- `gymlog:exercise-names` — Permanent list of custom and recently used exercise names.
+- `gymlog:theme` — Saved light/dark theme preference.
 
 ## Testing
 
-Run the included regression tests:
+Run the regression test suite locally with Node.js (no dependencies required):
 
+```bash
 node regression-tests.cjs
-
-## Licence
-
-See LICENSE for licensing information.

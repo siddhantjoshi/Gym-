@@ -1,15 +1,25 @@
 {
-  "name": "Gym log",
-  "short_name": "Gym log",
-  "description": "Weekly gym log with exercises, band stats and a seven-day streak.",
+  "name": "Gym Log",
+  "short_name": "Gym Log",
+  "description": "Private weekly gym log with exercises, session stats, progress charts, and PNG exports.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e0f11",
-  "theme_color": "#0e0f11",
+  "background_color": "#111318",
+  "theme_color": "#111318",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

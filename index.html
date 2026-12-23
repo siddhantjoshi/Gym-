@@ -3,88 +3,162 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <!-- Lock pinch-to-zoom so the installed PWA behaves like a native mobile app -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Gym Log</title>
   <meta name="description" content="A private weekly workout log.">
   <meta name="theme-color" content="#e9e6e0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gym Log">
-  <link rel="stylesheet" href="style.css">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Bootstrap 5 CSS (cached offline by sw.js) + custom theme overrides -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-
 </head>
 
 <body>
+  <!-- Floating Undo Toast for deleted exercises -->
   <div id="undo-toast" class="undo-toast" hidden>
-    <p id="undo-message"></p><button type="button" id="undo-button">Undo</button>
+    <p id="undo-message" class="mb-0"></p>
+    <button type="button" id="undo-button">Undo</button>
     <div class="undo-track" aria-hidden="true">
       <div id="undo-progress"></div>
     </div>
   </div>
-  <div id="undo-announcement" class="sr-only" role="status" aria-live="polite"></div>
-  <main>
-    <section class="card workout-card" aria-labelledby="workout-date">
-      <header>
-        <h1 id="workout-date"></h1>
-        <div class="header-actions">
-          <button id="summary-open" class="icon-button" type="button" aria-label="Weekly summary"><svg
-              aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M8 3h8v8a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 3v5m-4 1h8" />
-            </svg></button>
-          <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme"></button>
-        </div>
-      </header>
-      <div id="exercise-list"></div>
-      <hr class="exercise-list-divider"><button class="add-exercise" id="add-exercise" type="button">＋ Add
-        exercise</button>
-      <div class="session-fields">
-        <label class="field"><input id="duration" type="text" inputmode="numeric" enterkeyhint="next" placeholder="—"
-            aria-label="Duration in minutes"><span class="field-label">min</span></label>
-        <label class="field"><input id="heart-rate" type="text" inputmode="numeric" enterkeyhint="done" placeholder="—"
-            aria-label="Heart rate in beats per minute"><span class="field-label">bpm</span></label>
+  <div id="undo-announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+
+  <!-- Main Responsive Layout: 1 column on mobile, 2 columns on desktop -->
+  <main class="container-lg py-2 py-lg-4 px-2 px-lg-3">
+    <div class="row g-3 align-items-start justify-content-center">
+
+      <!-- Left / Primary Column: Daily Workout Logger -->
+      <div class="col-12 col-lg-7">
+        <section class="card app-card workout-card" aria-labelledby="workout-date">
+          <header class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <h1 id="workout-date" class="h5 fw-bold mb-0"></h1>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+              <button id="summary-open" class="icon-button" type="button"
+                aria-label="Weekly summary">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M8 3h8v8a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 3v5m-4 1h8" />
+                </svg>
+              </button>
+              <button id="theme-toggle" class="icon-button" type="button"
+                aria-label="Switch theme"></button>
+            </div>
+          </header>
+
+          <!-- Dynamic exercise rows -->
+          <div id="exercise-list"></div>
+          <hr class="exercise-list-divider">
+          <button class="add-exercise w-100" id="add-exercise" type="button">＋ Add exercise</button>
+
+          <!-- Session Metrics: Duration, Calories, Heart Rate -->
+          <div class="session-fields">
+            <label class="field">
+              <input id="duration" type="text" inputmode="numeric" enterkeyhint="next"
+                placeholder="—" aria-label="Duration in minutes">
+              <span class="field-label">min · Duration</span>
+            </label>
+            <label class="field">
+              <input id="calories" type="text" inputmode="numeric" enterkeyhint="next"
+                placeholder="—" aria-label="Calories burned">
+              <span class="field-label">kcal · Calories</span>
+            </label>
+            <label class="field">
+              <input id="heart-rate" type="text" inputmode="numeric" enterkeyhint="done"
+                placeholder="—" aria-label="Heart rate in beats per minute">
+              <span class="field-label">bpm · Heart rate</span>
+            </label>
+          </div>
+
+          <!-- Optional Session Effort Slider -->
+          <div class="session-feedback" aria-labelledby="session-feedback-title">
+            <div class="feedback-heading">
+              <label id="session-feedback-title" for="session-effort">Session effort</label>
+              <span id="session-effort-value">Not recorded</span>
+              <button id="session-effort-clear" type="button" class="icon-button"
+                aria-label="Clear session effort" hidden>×</button>
+            </div>
+            <input id="session-effort" type="range" min="1" max="5" step="1" value="3"
+              aria-valuetext="Not recorded" data-empty="true">
+            <div class="feedback-labels" aria-hidden="true">
+              <span>Very easy</span>
+              <span>Easy</span>
+              <span>Moderate</span>
+              <span>Hard</span>
+              <span>Very hard</span>
+            </div>
+          </div>
+
+          <!-- 7-Day Circular Strip + Share Daily Card Button -->
+          <div class="week-footer">
+            <nav id="week-days" class="week-days" aria-label="Days of this week"></nav>
+            <button class="icon-button share-button" id="share-day" type="button"
+              aria-label="Share daily log"></button>
+          </div>
+        </section>
       </div>
-      <div class="session-feedback" aria-labelledby="session-feedback-title">
-        <div class="feedback-heading"><label id="session-feedback-title" for="session-effort">Session
-            effort</label><span id="session-effort-value">Not recorded</span><button id="session-effort-clear"
-            type="button" class="icon-button" aria-label="Clear session effort" hidden>×</button></div>
-        <input id="session-effort" type="range" min="1" max="5" step="1" value="3" aria-valuetext="Not recorded"
-          data-empty="true">
-        <div class="feedback-labels" aria-hidden="true"><span>Very
-            easy</span><span>Easy</span><span>Moderate</span><span>Hard</span><span>Very hard</span></div>
+
+      <!-- Right / Secondary Column: Weekly Progress Charts -->
+      <div class="col-12 col-lg-5">
+        <section class="card app-card analytics-card" aria-labelledby="progress-title">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <h2 id="progress-title" class="h6 fw-bold mb-0">Weekly progress</h2>
+            <button class="icon-button share-button" id="share-chart" type="button"
+              aria-label="Share weekly progress"></button>
+          </div>
+          <div class="chart-controls">
+            <select id="chart-exercise" aria-label="Exercise"></select>
+          </div>
+          <div id="chart-area"></div>
+          <div id="chart-legend" class="chart-legend"></div>
+          <p id="chart-note" aria-live="polite"></p>
+        </section>
       </div>
-      <div class="week-footer">
-        <nav id="week-days" class="week-days" aria-label="Days of this week"></nav><button
-          class="icon-button share-button" id="share-day" type="button" aria-label="Share daily log"></button>
-      </div>
-    </section>
-    <section class="card analytics-card" aria-labelledby="progress-title">
-      <div class="card-header">
-        <h2 id="progress-title">Weekly progress</h2><button class="icon-button share-button" id="share-chart"
-          type="button" aria-label="Share weekly progress"></button>
-      </div>
-      <div class="chart-controls"><select id="chart-exercise" aria-label="Exercise"></select>
-      </div>
-      <div id="chart-area"></div>
-      <div id="chart-legend" class="chart-legend"></div>
-      <p id="chart-note" aria-live="polite"></p>
-    </section>
+
+    </div>
+
     <p id="save-status" role="status"></p>
   </main>
-  <dialog id="summary-dialog" aria-labelledby="summary-title">
-    <div class="summary-header">
-      <h2 id="summary-title">Weekly summary</h2><button class="icon-button" id="summary-close" type="button"
+
+  <!-- Weekly Summary & Monday New-Week Reset Modal -->
+  <dialog id="summary-dialog" class="app-card" aria-labelledby="summary-title">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+      <h2 id="summary-title" class="h5 fw-bold mb-0">Weekly summary</h2>
+      <button class="icon-button" id="summary-close" type="button"
         aria-label="Close weekly summary">✕</button>
     </div>
+
+    <!-- Shown automatically when a new week begins and previous-week logs exist -->
+    <div id="summary-reset-banner" class="reset-banner" hidden>
+      <p class="mb-2">A new week has started. Save or share last week's summary before clearing old
+        logs.</p>
+      <div class="d-flex gap-2">
+        <button id="summary-reset-share" type="button" class="reset-btn-primary">Share
+          Summary</button>
+        <button id="summary-reset-confirm" type="button" class="reset-btn-secondary">Start New
+          Week</button>
+      </div>
+    </div>
+
     <p id="summary-period" class="summary-period"></p>
     <div id="summary-stats" class="summary-stats"></div>
     <div id="summary-exercises"></div>
-    <div class="summary-share"><button class="icon-button share-button" id="share-summary" type="button"
-        aria-label="Share weekly summary"></button></div>
+    <div class="summary-share">
+      <button class="icon-button share-button" id="share-summary" type="button"
+        aria-label="Share weekly summary"></button>
+    </div>
   </dialog>
+
   <script src="app.js" defer></script>
 </body>
 
