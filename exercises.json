@@ -12,7 +12,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Bench Press"
+      "canonicalName": "Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "barbell-incline-bench-press",
@@ -24,7 +25,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Incline Bench Press"
+      "canonicalName": "Incline Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "barbell-decline-bench-press",
@@ -36,7 +38,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Decline Bench Press"
+      "canonicalName": "Decline Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "barbell-overhead-press",
@@ -49,7 +52,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Overhead Press"
+      "canonicalName": "Overhead Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "barbell-push-press",
@@ -60,7 +64,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Push Press"
+      "canonicalName": "Push Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "barbell-close-grip-bench",
@@ -72,7 +77,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Close-Grip Bench Press"
+      "canonicalName": "Close-Grip Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "barbell-floor-press",
@@ -83,7 +89,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Floor Press"
+      "canonicalName": "Floor Press",
+      "muscle": "Chest"
     },
     {
       "id": "barbell-deadlift",
@@ -95,7 +102,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Deadlift"
+      "canonicalName": "Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "barbell-sumo-deadlift",
@@ -106,7 +114,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Sumo Deadlift"
+      "canonicalName": "Sumo Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "barbell-romanian-deadlift",
@@ -119,7 +128,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Romanian Deadlift"
+      "canonicalName": "Romanian Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "barbell-stiff-leg-deadlift",
@@ -131,7 +141,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Stiff-Leg Deadlift"
+      "canonicalName": "Stiff-Leg Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "barbell-back-squat",
@@ -143,7 +154,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Back Squat"
+      "canonicalName": "Back Squat",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-front-squat",
@@ -154,7 +166,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Front Squat"
+      "canonicalName": "Front Squat",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-good-morning",
@@ -165,7 +178,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Good Morning"
+      "canonicalName": "Good Morning",
+      "muscle": "Back"
     },
     {
       "id": "barbell-bent-over-row",
@@ -177,7 +191,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Bent-Over Row"
+      "canonicalName": "Bent-Over Row",
+      "muscle": "Back"
     },
     {
       "id": "barbell-pendlay-row",
@@ -188,7 +203,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Pendlay Row"
+      "canonicalName": "Pendlay Row",
+      "muscle": "Back"
     },
     {
       "id": "barbell-t-bar-row",
@@ -200,7 +216,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "T-Bar Row"
+      "canonicalName": "T-Bar Row",
+      "muscle": "Back"
     },
     {
       "id": "barbell-shrug",
@@ -211,7 +228,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Shrug"
+      "canonicalName": "Shrug",
+      "muscle": "Back"
     },
     {
       "id": "barbell-hip-thrust",
@@ -222,7 +240,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Hip Thrust"
+      "canonicalName": "Hip Thrust",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-bulgarian-split-squat",
@@ -233,7 +252,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Bulgarian Split Squat"
+      "canonicalName": "Bulgarian Split Squat",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-reverse-lunge",
@@ -244,7 +264,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Reverse Lunge"
+      "canonicalName": "Reverse Lunge",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-step-up",
@@ -255,7 +276,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Step-Up"
+      "canonicalName": "Step-Up",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-calf-raise",
@@ -266,7 +288,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Calf Raise"
+      "canonicalName": "Calf Raise",
+      "muscle": "Legs"
     },
     {
       "id": "barbell-upright-row",
@@ -277,7 +300,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Upright Row"
+      "canonicalName": "Upright Row",
+      "muscle": "Back"
     },
     {
       "id": "barbell-curl",
@@ -289,7 +313,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Bicep Curl"
+      "canonicalName": "Bicep Curl",
+      "muscle": "Arms"
     },
     {
       "id": "barbell-skull-crusher",
@@ -301,7 +326,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Skull Crusher"
+      "canonicalName": "Skull Crusher",
+      "muscle": "Arms"
     },
     {
       "id": "barbell-wrist-curl",
@@ -312,7 +338,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Wrist Curl"
+      "canonicalName": "Wrist Curl",
+      "muscle": "Arms"
     },
     {
       "id": "barbell-power-clean",
@@ -323,7 +350,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Power Clean"
+      "canonicalName": "Power Clean",
+      "muscle": "Full Body"
     },
     {
       "id": "barbell-hang-clean",
@@ -334,7 +362,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Hang Clean"
+      "canonicalName": "Hang Clean",
+      "muscle": "Full Body"
     },
     {
       "id": "barbell-clean-and-press",
@@ -345,7 +374,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Clean and Press"
+      "canonicalName": "Clean and Press",
+      "muscle": "Full Body"
     },
     {
       "id": "barbell-snatch",
@@ -356,7 +386,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Snatch"
+      "canonicalName": "Snatch",
+      "muscle": "Full Body"
     },
     {
       "id": "barbell-landmine-press",
@@ -367,7 +398,8 @@
       "equipmentTypes": [
         "Barbell"
       ],
-      "canonicalName": "Landmine Press"
+      "canonicalName": "Landmine Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "dumbbell-bench-press",
@@ -379,7 +411,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Bench Press"
+      "canonicalName": "Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-incline-press",
@@ -391,7 +424,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Incline Bench Press"
+      "canonicalName": "Incline Bench Press",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-fly",
@@ -403,7 +437,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Chest Fly"
+      "canonicalName": "Chest Fly",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-pullover",
@@ -414,7 +449,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Pullover"
+      "canonicalName": "Pullover",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-overhead-press",
@@ -426,7 +462,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Overhead Press"
+      "canonicalName": "Overhead Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "dumbbell-lateral-raise",
@@ -438,7 +475,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Lateral Raise"
+      "canonicalName": "Lateral Raise",
+      "muscle": "Shoulders"
     },
     {
       "id": "dumbbell-front-raise",
@@ -449,7 +487,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Front Raise"
+      "canonicalName": "Front Raise",
+      "muscle": "Shoulders"
     },
     {
       "id": "dumbbell-rear-delt-fly",
@@ -461,7 +500,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Rear-Delt Fly"
+      "canonicalName": "Rear-Delt Fly",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-one-arm-row",
@@ -473,7 +513,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Single-Arm Row"
+      "canonicalName": "Single-Arm Row",
+      "muscle": "Back"
     },
     {
       "id": "dumbbell-chest-supported-row",
@@ -484,7 +525,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Chest-Supported Row"
+      "canonicalName": "Chest-Supported Row",
+      "muscle": "Chest"
     },
     {
       "id": "dumbbell-romanian-deadlift",
@@ -496,7 +538,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Romanian Deadlift"
+      "canonicalName": "Romanian Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "dumbbell-goblet-squat",
@@ -507,7 +550,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Goblet Squat"
+      "canonicalName": "Goblet Squat",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-lunge",
@@ -519,7 +563,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Lunge"
+      "canonicalName": "Lunge",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-bulgarian-split-squat",
@@ -530,7 +575,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Bulgarian Split Squat"
+      "canonicalName": "Bulgarian Split Squat",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-step-up",
@@ -541,7 +587,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Step-Up"
+      "canonicalName": "Step-Up",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-hip-thrust",
@@ -552,7 +599,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Hip Thrust"
+      "canonicalName": "Hip Thrust",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-calf-raise",
@@ -563,7 +611,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Calf Raise"
+      "canonicalName": "Calf Raise",
+      "muscle": "Legs"
     },
     {
       "id": "dumbbell-shrug",
@@ -574,7 +623,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Shrug"
+      "canonicalName": "Shrug",
+      "muscle": "Back"
     },
     {
       "id": "dumbbell-bicep-curl",
@@ -586,7 +636,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Bicep Curl"
+      "canonicalName": "Bicep Curl",
+      "muscle": "Arms"
     },
     {
       "id": "dumbbell-hammer-curl",
@@ -598,7 +649,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Hammer Curl"
+      "canonicalName": "Hammer Curl",
+      "muscle": "Arms"
     },
     {
       "id": "dumbbell-concentration-curl",
@@ -609,7 +661,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Concentration Curl"
+      "canonicalName": "Concentration Curl",
+      "muscle": "Arms"
     },
     {
       "id": "dumbbell-overhead-triceps-extension",
@@ -620,7 +673,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Overhead Triceps Extension"
+      "canonicalName": "Overhead Triceps Extension",
+      "muscle": "Arms"
     },
     {
       "id": "dumbbell-triceps-kickback",
@@ -631,7 +685,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Triceps Kickback"
+      "canonicalName": "Triceps Kickback",
+      "muscle": "Arms"
     },
     {
       "id": "dumbbell-wrist-curl",
@@ -642,7 +697,8 @@
       "equipmentTypes": [
         "Dumbbell"
       ],
-      "canonicalName": "Wrist Curl"
+      "canonicalName": "Wrist Curl",
+      "muscle": "Arms"
     },
     {
       "id": "bodyweight-push-up",
@@ -656,7 +712,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Push-Up"
+      "canonicalName": "Push-Up",
+      "muscle": "Chest"
     },
     {
       "id": "bodyweight-pull-up",
@@ -669,7 +726,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Pull-Up"
+      "canonicalName": "Pull-Up",
+      "muscle": "Back"
     },
     {
       "id": "bodyweight-chin-up",
@@ -682,7 +740,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Chin-Up"
+      "canonicalName": "Chin-Up",
+      "muscle": "Back"
     },
     {
       "id": "bodyweight-dip",
@@ -694,7 +753,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Dip"
+      "canonicalName": "Dip",
+      "muscle": "Arms"
     },
     {
       "id": "bodyweight-air-squat",
@@ -706,7 +766,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Air Squat"
+      "canonicalName": "Air Squat",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-lunge",
@@ -717,7 +778,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Lunge"
+      "canonicalName": "Lunge",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-reverse-lunge",
@@ -728,7 +790,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Reverse Lunge"
+      "canonicalName": "Reverse Lunge",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-bulgarian-split-squat",
@@ -739,7 +802,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Bulgarian Split Squat"
+      "canonicalName": "Bulgarian Split Squat",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-glute-bridge",
@@ -750,7 +814,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Glute Bridge"
+      "canonicalName": "Glute Bridge",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-single-leg-glute-bridge",
@@ -761,7 +826,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Single-Leg Glute Bridge"
+      "canonicalName": "Single-Leg Glute Bridge",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-calf-raise",
@@ -772,7 +838,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Calf Raise"
+      "canonicalName": "Calf Raise",
+      "muscle": "Legs"
     },
     {
       "id": "bodyweight-plank",
@@ -784,7 +851,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Plank"
+      "canonicalName": "Plank",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-side-plank",
@@ -795,7 +863,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Side Plank"
+      "canonicalName": "Side Plank",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-crunch",
@@ -807,7 +876,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Crunch"
+      "canonicalName": "Crunch",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-sit-up",
@@ -819,7 +889,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Sit-Up"
+      "canonicalName": "Sit-Up",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-leg-raise",
@@ -831,7 +902,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Lying Leg Raise"
+      "canonicalName": "Lying Leg Raise",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-hanging-knee-raise",
@@ -842,7 +914,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Hanging Knee Raise"
+      "canonicalName": "Hanging Knee Raise",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-mountain-climber",
@@ -853,7 +926,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Mountain Climber"
+      "canonicalName": "Mountain Climber",
+      "muscle": "Core"
     },
     {
       "id": "bodyweight-burpee",
@@ -864,7 +938,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Burpee"
+      "canonicalName": "Burpee",
+      "muscle": "Full Body"
     },
     {
       "id": "bodyweight-back-extension",
@@ -876,7 +951,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Back Extension"
+      "canonicalName": "Back Extension",
+      "muscle": "Back"
     },
     {
       "id": "bodyweight-inverted-row",
@@ -888,7 +964,8 @@
       "equipmentTypes": [
         "Bodyweight"
       ],
-      "canonicalName": "Inverted Row"
+      "canonicalName": "Inverted Row",
+      "muscle": "Back"
     },
     {
       "id": "cable-lat-pulldown",
@@ -900,7 +977,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Lat Pulldown"
+      "canonicalName": "Lat Pulldown",
+      "muscle": "Back"
     },
     {
       "id": "cable-seated-row",
@@ -912,7 +990,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Seated Row"
+      "canonicalName": "Seated Row",
+      "muscle": "Back"
     },
     {
       "id": "cable-face-pull",
@@ -924,7 +1003,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Face Pull"
+      "canonicalName": "Face Pull",
+      "muscle": "Back"
     },
     {
       "id": "cable-chest-fly",
@@ -936,7 +1016,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Chest Fly"
+      "canonicalName": "Chest Fly",
+      "muscle": "Chest"
     },
     {
       "id": "cable-crossover",
@@ -947,7 +1028,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Crossover"
+      "canonicalName": "Crossover",
+      "muscle": "Chest"
     },
     {
       "id": "cable-triceps-pushdown",
@@ -959,7 +1041,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Triceps Pushdown"
+      "canonicalName": "Triceps Pushdown",
+      "muscle": "Arms"
     },
     {
       "id": "cable-overhead-triceps-extension",
@@ -970,7 +1053,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Overhead Triceps Extension"
+      "canonicalName": "Overhead Triceps Extension",
+      "muscle": "Arms"
     },
     {
       "id": "cable-bicep-curl",
@@ -982,7 +1066,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Bicep Curl"
+      "canonicalName": "Bicep Curl",
+      "muscle": "Arms"
     },
     {
       "id": "cable-hammer-curl",
@@ -993,7 +1078,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Hammer Curl"
+      "canonicalName": "Hammer Curl",
+      "muscle": "Arms"
     },
     {
       "id": "cable-lateral-raise",
@@ -1004,7 +1090,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Lateral Raise"
+      "canonicalName": "Lateral Raise",
+      "muscle": "Shoulders"
     },
     {
       "id": "cable-front-raise",
@@ -1015,7 +1102,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Front Raise"
+      "canonicalName": "Front Raise",
+      "muscle": "Shoulders"
     },
     {
       "id": "cable-pull-through",
@@ -1026,7 +1114,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Pull-Through"
+      "canonicalName": "Pull-Through",
+      "muscle": "Legs"
     },
     {
       "id": "cable-woodchop",
@@ -1038,7 +1127,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Woodchop"
+      "canonicalName": "Woodchop",
+      "muscle": "Core"
     },
     {
       "id": "cable-pallof-press",
@@ -1050,7 +1140,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Pallof Press"
+      "canonicalName": "Pallof Press",
+      "muscle": "Core"
     },
     {
       "id": "cable-straight-arm-pulldown",
@@ -1061,7 +1152,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Straight-Arm Pulldown"
+      "canonicalName": "Straight-Arm Pulldown",
+      "muscle": "Back"
     },
     {
       "id": "cable-reverse-fly",
@@ -1073,7 +1165,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Rear-Delt Fly"
+      "canonicalName": "Rear-Delt Fly",
+      "muscle": "Chest"
     },
     {
       "id": "cable-kickback",
@@ -1085,7 +1178,8 @@
       "equipmentTypes": [
         "Cable"
       ],
-      "canonicalName": "Glute Kickback"
+      "canonicalName": "Glute Kickback",
+      "muscle": "Legs"
     },
     {
       "id": "machine-leg-press",
@@ -1097,7 +1191,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Leg Press"
+      "canonicalName": "Leg Press",
+      "muscle": "Legs"
     },
     {
       "id": "machine-leg-extension",
@@ -1109,7 +1204,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Leg Extension"
+      "canonicalName": "Leg Extension",
+      "muscle": "Legs"
     },
     {
       "id": "machine-leg-curl",
@@ -1121,7 +1217,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Seated Leg Curl"
+      "canonicalName": "Seated Leg Curl",
+      "muscle": "Legs"
     },
     {
       "id": "machine-lying-leg-curl",
@@ -1133,7 +1230,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Lying Leg Curl"
+      "canonicalName": "Lying Leg Curl",
+      "muscle": "Legs"
     },
     {
       "id": "machine-chest-press",
@@ -1144,7 +1242,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Chest Press"
+      "canonicalName": "Chest Press",
+      "muscle": "Chest"
     },
     {
       "id": "machine-shoulder-press",
@@ -1155,7 +1254,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Overhead Press"
+      "canonicalName": "Overhead Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "machine-pec-deck",
@@ -1167,7 +1267,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Pec Deck"
+      "canonicalName": "Pec Deck",
+      "muscle": "Chest"
     },
     {
       "id": "machine-reverse-pec-deck",
@@ -1178,7 +1279,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Reverse Pec Deck"
+      "canonicalName": "Reverse Pec Deck",
+      "muscle": "Chest"
     },
     {
       "id": "machine-assisted-pull-up",
@@ -1189,7 +1291,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Assisted Pull-Up"
+      "canonicalName": "Assisted Pull-Up",
+      "muscle": "Back"
     },
     {
       "id": "machine-assisted-dip",
@@ -1200,7 +1303,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Assisted Dip"
+      "canonicalName": "Assisted Dip",
+      "muscle": "Arms"
     },
     {
       "id": "machine-hack-squat",
@@ -1211,7 +1315,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Hack Squat"
+      "canonicalName": "Hack Squat",
+      "muscle": "Legs"
     },
     {
       "id": "machine-smith-squat",
@@ -1222,7 +1327,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Smith Machine Squat"
+      "canonicalName": "Smith Machine Squat",
+      "muscle": "Legs"
     },
     {
       "id": "machine-calf-raise",
@@ -1233,7 +1339,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Seated Calf Raise"
+      "canonicalName": "Seated Calf Raise",
+      "muscle": "Legs"
     },
     {
       "id": "machine-back-extension",
@@ -1244,7 +1351,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Back Extension"
+      "canonicalName": "Back Extension",
+      "muscle": "Back"
     },
     {
       "id": "machine-hip-abduction",
@@ -1255,7 +1363,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Hip Abduction"
+      "canonicalName": "Hip Abduction",
+      "muscle": "Legs"
     },
     {
       "id": "machine-hip-adduction",
@@ -1266,7 +1375,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Hip Adduction"
+      "canonicalName": "Hip Adduction",
+      "muscle": "Legs"
     },
     {
       "id": "machine-low-row",
@@ -1278,7 +1388,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Low Row"
+      "canonicalName": "Low Row",
+      "muscle": "Back"
     },
     {
       "id": "machine-high-row",
@@ -1289,7 +1400,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "High Row"
+      "canonicalName": "High Row",
+      "muscle": "Back"
     },
     {
       "id": "machine-chest-supported-row",
@@ -1300,7 +1412,8 @@
       "equipmentTypes": [
         "Machine"
       ],
-      "canonicalName": "Chest-Supported Row"
+      "canonicalName": "Chest-Supported Row",
+      "muscle": "Chest"
     },
     {
       "id": "kettlebell-swing",
@@ -1312,7 +1425,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Swing"
+      "canonicalName": "Swing",
+      "muscle": "Full Body"
     },
     {
       "id": "kettlebell-goblet-squat",
@@ -1323,7 +1437,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Goblet Squat"
+      "canonicalName": "Goblet Squat",
+      "muscle": "Legs"
     },
     {
       "id": "kettlebell-deadlift",
@@ -1334,7 +1449,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Deadlift"
+      "canonicalName": "Deadlift",
+      "muscle": "Back"
     },
     {
       "id": "kettlebell-clean",
@@ -1345,7 +1461,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Clean"
+      "canonicalName": "Clean",
+      "muscle": "Full Body"
     },
     {
       "id": "kettlebell-snatch",
@@ -1356,7 +1473,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Snatch"
+      "canonicalName": "Snatch",
+      "muscle": "Full Body"
     },
     {
       "id": "kettlebell-turkish-get-up",
@@ -1368,7 +1486,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Turkish Get-Up"
+      "canonicalName": "Turkish Get-Up",
+      "muscle": "Full Body"
     },
     {
       "id": "kettlebell-one-arm-row",
@@ -1379,7 +1498,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Single-Arm Row"
+      "canonicalName": "Single-Arm Row",
+      "muscle": "Back"
     },
     {
       "id": "kettlebell-overhead-press",
@@ -1390,7 +1510,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Overhead Press"
+      "canonicalName": "Overhead Press",
+      "muscle": "Shoulders"
     },
     {
       "id": "kettlebell-racked-lunge",
@@ -1401,7 +1522,8 @@
       "equipmentTypes": [
         "Kettlebell"
       ],
-      "canonicalName": "Racked Lunge"
+      "canonicalName": "Racked Lunge",
+      "muscle": "Legs"
     },
     {
       "id": "band-pull-apart",
@@ -1413,7 +1535,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Band Pull-Apart"
+      "canonicalName": "Band Pull-Apart",
+      "muscle": "Back"
     },
     {
       "id": "band-chest-press",
@@ -1424,7 +1547,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Chest Press"
+      "canonicalName": "Chest Press",
+      "muscle": "Chest"
     },
     {
       "id": "band-row",
@@ -1436,7 +1560,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Row"
+      "canonicalName": "Row",
+      "muscle": "Back"
     },
     {
       "id": "band-face-pull",
@@ -1447,7 +1572,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Face Pull"
+      "canonicalName": "Face Pull",
+      "muscle": "Back"
     },
     {
       "id": "band-bicep-curl",
@@ -1458,7 +1584,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Bicep Curl"
+      "canonicalName": "Bicep Curl",
+      "muscle": "Arms"
     },
     {
       "id": "band-triceps-extension",
@@ -1469,7 +1596,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Triceps Extension"
+      "canonicalName": "Triceps Extension",
+      "muscle": "Arms"
     },
     {
       "id": "band-lateral-walk",
@@ -1481,7 +1609,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Lateral Walk"
+      "canonicalName": "Lateral Walk",
+      "muscle": "Legs"
     },
     {
       "id": "band-glute-kickback",
@@ -1492,7 +1621,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Glute Kickback"
+      "canonicalName": "Glute Kickback",
+      "muscle": "Legs"
     },
     {
       "id": "band-good-morning",
@@ -1503,7 +1633,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Good Morning"
+      "canonicalName": "Good Morning",
+      "muscle": "Back"
     },
     {
       "id": "band-pallof-press",
@@ -1514,7 +1645,8 @@
       "equipmentTypes": [
         "Resistance Band"
       ],
-      "canonicalName": "Pallof Press"
+      "canonicalName": "Pallof Press",
+      "muscle": "Core"
     }
   ]
 }
