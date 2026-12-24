@@ -91,7 +91,7 @@ body {
 .app-shell {
   max-width: 560px;
   margin: 0 auto;
-  padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+  padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
   display: grid;
   gap: 14px;
 }
@@ -465,6 +465,12 @@ body {
 /* ==========================================================================
    6. Session Metrics & Effort Slider
    ========================================================================== */
+.session-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
 .session-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -587,6 +593,15 @@ body {
   border-top: 1px solid var(--line);
 }
 
+.week-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
 .week-days {
   flex: 1;
   display: grid;
@@ -640,7 +655,7 @@ body {
   position: fixed;
   left: 14px;
   right: 14px;
-  bottom: calc(74px + env(safe-area-inset-bottom));
+  bottom: calc(18px + env(safe-area-inset-bottom));
   max-width: 532px;
   margin: 0 auto;
   z-index: 50;

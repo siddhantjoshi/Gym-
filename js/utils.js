@@ -26,6 +26,7 @@ export const $ = (selector, root = typeof document !== "undefined" ? document : 
 
 export const $$ = (selector, root = typeof document !== "undefined" ? document : null) =>
   root ? Array.from(root.querySelectorAll(selector)) : [];
+
 export function pad(n) {
   return String(n).padStart(2, "0");
 }
@@ -117,6 +118,17 @@ export function numeric(value, allowDecimal = false) {
   return Number.isFinite(number) && (allowDecimal || Number.isSafeInteger(number)) ? number : null;
 }
 
+export function sanitizeNumeric(value, allowDecimal = false) {
+  const raw = text(value).replace(/,/g, ".");
+  if (!allowDecimal) return raw.replace(/\D/g, "");
+  let seenDot = false;
+  return raw.replace(/[^0-9.]/g, "").replace(/\./g, () => {
+    if (seenDot) return "";
+    seenDot = true;
+    return ".";
+  });
+}
+
 export function integerCount(value) {
   const number = numeric(value, false);
   return number !== null && number >= 1 ? number : null;
@@ -132,7 +144,6 @@ export function averageRounded(values) {
   return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
 }
 
-// Calculates per-side plate breakdown for Barbell lifts above barWeight
 export function plateBreakdown(totalKg, barKg = DEFAULT_BAR_WEIGHT) {
   if (!Number.isFinite(totalKg) || totalKg <= barKg) return "";
   const perSide = Math.round(((totalKg - barKg) / 2) * 1000) / 1000;

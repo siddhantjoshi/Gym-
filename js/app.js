@@ -21,6 +21,7 @@ import {
   normalizeText,
   numeric,
   plateBreakdown,
+  sanitizeNumeric,
   todayKey,
   triggerHaptic,
   weekDates
@@ -399,7 +400,9 @@ function renderRow(exercise, index, day) {
     const repsInput = Object.assign(element("input"), { type: "text", inputMode: "numeric", placeholder: "—", value: set.reps });
     repsInput.setAttribute("aria-label", `Set ${sIdx + 1} reps`);
     repsInput.addEventListener("input", () => {
-      set.reps = repsInput.value;
+      const clean = sanitizeNumeric(repsInput.value, false);
+      if (repsInput.value !== clean) repsInput.value = clean;
+      set.reps = clean;
       repsInput.setAttribute("aria-invalid", String(set.reps !== "" && integerCount(set.reps) === null));
       commit();
     });
@@ -423,7 +426,9 @@ function renderRow(exercise, index, day) {
     };
 
     kgInput.addEventListener("input", () => {
-      set.kg = kgInput.value;
+      const clean = sanitizeNumeric(kgInput.value, true);
+      if (kgInput.value !== clean) kgInput.value = clean;
+      set.kg = clean;
       kgInput.setAttribute("aria-invalid", String(!bw && set.kg !== "" && numeric(set.kg, true) === null));
       syncPlateNote();
       updatePrBadge();
@@ -436,8 +441,7 @@ function renderRow(exercise, index, day) {
       triggerHaptic(8);
       if (sIdx === 0) {
         if (exercise.sets.length >= MAX_SETS) return;
-        const last = exercise.sets[exercise.sets.length - 1];
-        exercise.sets.push({ reps: last ? last.reps : "", kg: last ? last.kg : "" });
+        exercise.sets.push(blankSet());
       } else {
         exercise.sets.splice(sIdx, 1);
       }
@@ -459,7 +463,7 @@ function renderRow(exercise, index, day) {
   return row;
 }
 
-/* --- Weekday Dock, Effort, Day & Summary --- */
+/* --- Weekday Strip, Effort, Day & Summary --- */
 function renderWeek() {
   const strip = $("#week-days");
   if (!strip) return;
@@ -602,13 +606,14 @@ function renderSummary(mode = "current") {
 /* --- Non-Destructive PWA Update Banner --- */
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.register("./sw.js").then(reg => {
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
     const showUpdate = worker => {
       const banner = $("#update-banner"), btn = $("#update-refresh");
       if (!banner || !btn) return;
       banner.hidden = false;
       btn.onclick = () => worker.postMessage({ type: "SKIP_WAITING" });
     };
+
     if (reg.waiting) showUpdate(reg.waiting);
     reg.addEventListener("updatefound", () => {
       const installing = reg.installing;
@@ -617,6 +622,12 @@ function registerServiceWorker() {
         if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate(installing);
       });
     });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") reg.update().catch(() => { });
+    });
+    window.addEventListener("online", () => reg.update().catch(() => { }));
+
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!refreshing) { refreshing = true; window.location.reload(); }
@@ -665,8 +676,21 @@ function start() {
 
   $("#add-exercise").addEventListener("click", () => {
     const day = getDay(selectedDate);
-    const missing = day.exercises.findIndex(ex => !normalizeText(ex.name));
-    if (missing !== -1) { $$(".exercise-name")[missing].focus(); return; }
+    const incompleteIdx = day.exercises.findIndex(ex => validateExercise(ex) !== "");
+    if (incompleteIdx !== -1) {
+      const row = $$(".exercise-row")[incompleteIdx];
+      const ex = day.exercises[incompleteIdx];
+      const status = $("#save-status");
+      if (status) { status.textContent = validateExercise(ex); status.dataset.kind = "error"; }
+      if (!normalizeText(ex.name)) {
+        row?.querySelector(".exercise-name")?.focus();
+      } else {
+        const firstEmpty = Array.from(row?.querySelectorAll(".set-row input:not(:disabled)") || [])
+          .find(inp => !inp.value.trim());
+        (firstEmpty || row?.querySelector(".set-row input"))?.focus();
+      }
+      return;
+    }
     day.exercises.push(blankExercise());
     renderDay();
     const inputs = $$(".exercise-name");
@@ -675,8 +699,10 @@ function start() {
 
   [["duration", "duration"], ["calories", "legacyCalories"], ["heart-rate", "heartRate"]].forEach(([id, field]) => {
     $(`#${id}`).addEventListener("input", e => {
-      getDay(selectedDate).session[field] = e.target.value;
-      e.target.setAttribute("aria-invalid", String(e.target.value !== "" && numeric(e.target.value, false) === null));
+      const clean = sanitizeNumeric(e.target.value, false);
+      if (e.target.value !== clean) e.target.value = clean;
+      getDay(selectedDate).session[field] = clean;
+      e.target.setAttribute("aria-invalid", String(clean !== "" && numeric(clean, false) === null));
       commit();
     });
   });

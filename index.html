@@ -37,56 +37,64 @@
       </div>
     </header>
 
-    <section class="card-surface">
+    <!-- Card 1: Unified Daily Workout Card -->
+    <section class="card-surface daily-card">
       <div id="exercise-list" class="exercise-list"></div>
       <button id="add-exercise" type="button" class="btn-add-exercise">+ Add exercise</button>
-    </section>
 
-    <section class="card-surface session-card" aria-label="Session metrics">
-      <div class="session-grid">
-        <label class="metric-field">
-          <span>Duration</span>
-          <div class="metric-input-wrap">
-            <input id="duration" type="text" inputmode="numeric" placeholder="—"
-              aria-label="Duration in minutes" />
-            <small>min</small>
-          </div>
-        </label>
-        <label class="metric-field">
-          <span>Calories</span>
-          <div class="metric-input-wrap">
-            <input id="calories" type="text" inputmode="numeric" placeholder="—"
-              aria-label="Calories burned" />
-            <small>kcal</small>
-          </div>
-        </label>
-        <label class="metric-field">
-          <span>Avg heart rate</span>
-          <div class="metric-input-wrap">
-            <input id="heart-rate" type="text" inputmode="numeric" placeholder="—"
-              aria-label="Average heart rate in bpm" />
-            <small>bpm</small>
-          </div>
-        </label>
-      </div>
+      <div class="session-section" aria-label="Session metrics">
+        <div class="session-grid">
+          <label class="metric-field">
+            <span>Duration</span>
+            <div class="metric-input-wrap">
+              <input id="duration" type="text" inputmode="numeric" placeholder="—"
+                aria-label="Duration in minutes" />
+              <small>min</small>
+            </div>
+          </label>
+          <label class="metric-field">
+            <span>Calories</span>
+            <div class="metric-input-wrap">
+              <input id="calories" type="text" inputmode="numeric" placeholder="—"
+                aria-label="Calories burned" />
+              <small>kcal</small>
+            </div>
+          </label>
+          <label class="metric-field">
+            <span>Avg heart rate</span>
+            <div class="metric-input-wrap">
+              <input id="heart-rate" type="text" inputmode="numeric" placeholder="—"
+                aria-label="Average heart rate in bpm" />
+              <small>bpm</small>
+            </div>
+          </label>
+        </div>
 
-      <div class="effort-block">
-        <div class="effort-header">
-          <label for="session-effort">Session effort</label>
-          <div class="effort-meta">
-            <span id="session-effort-value" class="effort-value">Not recorded</span>
-            <button id="session-effort-clear" type="button" class="effort-clear"
-              hidden>Clear</button>
+        <div class="effort-block">
+          <div class="effort-header">
+            <label for="session-effort">Session effort</label>
+            <div class="effort-meta">
+              <span id="session-effort-value" class="effort-value">Not recorded</span>
+              <button id="session-effort-clear" type="button" class="effort-clear"
+                hidden>Clear</button>
+            </div>
+          </div>
+          <div class="effort-slider-wrap">
+            <span id="session-effort-tooltip" class="effort-tooltip" hidden>Moderate</span>
+            <input id="session-effort" type="range" min="1" max="5" step="1" value="3"
+              data-empty="true" />
           </div>
         </div>
-        <div class="effort-slider-wrap">
-          <span id="session-effort-tooltip" class="effort-tooltip" hidden>Moderate</span>
-          <input id="session-effort" type="range" min="1" max="5" step="1" value="3"
-            data-empty="true" />
-        </div>
       </div>
+
+      <nav class="week-strip" aria-label="Current week days">
+        <div id="week-days" class="week-days"></div>
+        <button id="share-day" type="button" class="share-button icon-button"
+          aria-label="Share daily workout"></button>
+      </nav>
     </section>
 
+    <!-- Card 2: Weekly Progress -->
     <section class="card-surface chart-card" aria-label="Weekly progress">
       <div class="chart-header">
         <h2>Weekly progress</h2>

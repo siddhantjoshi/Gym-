@@ -1,4 +1,4 @@
-const SHELL_CACHE = "gym-log-v19";
+const SHELL_CACHE = "gym-log-v20";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,9 @@ const SHELL_ASSETS = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(cache =>
-      cache.addAll(SHELL_ASSETS.map(url => new Request(new URL(url, self.registration.scope).href)))
+      cache.addAll(
+        SHELL_ASSETS.map(url => new Request(new URL(url, self.registration.scope).href, { cache: "reload" }))
+      )
     )
   );
 });

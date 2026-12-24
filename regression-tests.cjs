@@ -83,7 +83,6 @@ function resetStore(initial = {}) {
   assert.equal(remembered.maxKg, 15);
   assert.equal(remembered.repsSummary, "2×8");
 
-  // New lift beating previous 15 kg max by 2.5 kg triggers PR delta
   const prLift = storage.normalizeExercise(
     { name: "Bench Press", equipment: "Barbell", sets: [{ reps: "8", kg: "17.5" }] },
     today,
@@ -94,7 +93,7 @@ function resetStore(initial = {}) {
   assert.equal(metrics.prDeltaFor(prLift, today), 2.5);
   console.log("PASS weekly auto-flush, last-lift memory, PR delta");
 
-  /* 3. Barbell Stepper Clamping & Plate Breakdown */
+  /* 3. Barbell Stepper Clamping, Plate Breakdown & Numeric Sanitizer */
   assert.equal(utils.DEFAULT_BAR_WEIGHT, 15);
   assert.equal(utils.clampBarWeight(14), 14);
   assert.equal(utils.clampBarWeight(2), 5);
@@ -102,7 +101,9 @@ function resetStore(initial = {}) {
   assert.equal(utils.plateBreakdown(15, 15), "");
   assert.equal(utils.plateBreakdown(50, 15), "Bar 15 kg + 17.5 kg/side → 15 + 2.5");
   assert.equal(utils.plateBreakdown(50, 20), "Bar 20 kg + 15 kg/side → 15");
-  console.log("PASS Barbell 15 kg default, ±1 clamping, plate breakdown");
+  assert.equal(utils.sanitizeNumeric("12abc3", false), "123");
+  assert.equal(utils.sanitizeNumeric("17.5.2kg", true), "17.52");
+  console.log("PASS Barbell 15 kg default, ±1 clamping, plate breakdown, numeric sanitizer");
 
   /* 4. Corrupt & Concurrent-Write Protection */
   resetStore({ "gymlog:v3": "{invalid" });
@@ -143,8 +144,8 @@ function resetStore(initial = {}) {
   assert.equal(histModel.dates.length, 8);
   console.log("PASS 132-exercise catalogue, 8-week history cap, streak, chart model");
 
-  /* 6. Service Worker (sw.js gym-log-v19) */
-  const maps = new Map([["gym-log-v18", new Map()], ["unrelated-cache", new Map()]]);
+  /* 6. Service Worker (sw.js gym-log-v20) */
+  const maps = new Map([["gym-log-v19", new Map()], ["unrelated-cache", new Map()]]);
   const handlers = {};
   const asKey = k => (typeof k === "string" ? k : k.url);
   const cache = name => {
@@ -182,8 +183,8 @@ function resetStore(initial = {}) {
   }
 
   await lifecycle("install");
-  const entries = maps.get("gym-log-v19");
-  assert.ok(entries, "gym-log-v19 cache created");
+  const entries = maps.get("gym-log-v20");
+  assert.ok(entries, "gym-log-v20 cache created");
   assert.equal(entries.size, 15);
 
   handlers.message({ data: { type: "SKIP_WAITING" } });
@@ -191,14 +192,14 @@ function resetStore(initial = {}) {
 
   await lifecycle("activate");
   assert.ok(claimed);
-  assert.ok(!maps.has("gym-log-v18"));
+  assert.ok(!maps.has("gym-log-v19"));
   assert.ok(maps.has("unrelated-cache"));
 
   offline = true;
   let pending;
   handlers.fetch({ request: { url: "https://example.test/Gym-/", mode: "navigate", method: "GET" }, respondWith: v => { pending = v; } });
   assert.match(await (await pending).text(), /index.html/);
-  console.log("PASS service-worker v19 (15 local assets), SKIP_WAITING, offline fallback");
+  console.log("PASS service-worker v20 (15 local assets), SKIP_WAITING, offline fallback");
   console.log("All regression checks passed.");
 })().catch(error => {
   console.error(error);
