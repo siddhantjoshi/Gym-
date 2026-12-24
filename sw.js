@@ -1,4 +1,4 @@
-const SHELL_CACHE = "gym-log-v21";
+const SHELL_CACHE = "gym-log-v22";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

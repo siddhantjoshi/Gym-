@@ -144,8 +144,8 @@ function resetStore(initial = {}) {
   assert.equal(histModel.dates.length, 8);
   console.log("PASS 132-exercise catalogue, 8-week history cap, streak, chart model");
 
-  /* 6. Service Worker (sw.js gym-log-v21) */
-  const maps = new Map([["gym-log-v20", new Map()], ["unrelated-cache", new Map()]]);
+  /* 6. Service Worker (sw.js gym-log-v22) */
+  const maps = new Map([["gym-log-v22", new Map()], ["unrelated-cache", new Map()]]);
   const handlers = {};
   const asKey = k => (typeof k === "string" ? k : k.url);
   const cache = name => {
@@ -183,8 +183,8 @@ function resetStore(initial = {}) {
   }
 
   await lifecycle("install");
-  const entries = maps.get("gym-log-v21");
-  assert.ok(entries, "gym-log-v21 cache created");
+  const entries = maps.get("gym-log-v22");
+  assert.ok(entries, "gym-log-v22 cache created");
   assert.equal(entries.size, 14);
 
   handlers.message({ data: { type: "SKIP_WAITING" } });
@@ -192,7 +192,7 @@ function resetStore(initial = {}) {
 
   await lifecycle("activate");
   assert.ok(claimed);
-  assert.ok(!maps.has("gym-log-v20"));
+  assert.ok(!maps.has("gym-log-v21"));
   assert.ok(maps.has("unrelated-cache"));
 
   offline = true;

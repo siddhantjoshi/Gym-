@@ -72,7 +72,10 @@
 /* ==========================================================================
    2. Base & PWA Layout
    ========================================================================== */
-* {
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
@@ -84,7 +87,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  overflow-x: hidden;
   overscroll-behavior-y: none;
 }
 
@@ -577,22 +581,6 @@ body {
 /* ==========================================================================
    7. Bottom Weekday Dock & Undo Toast
    ========================================================================== */
-.week-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 35;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  background: var(--card);
-  border-top: 1px solid var(--line);
-}
-
 .week-strip {
   display: flex;
   align-items: center;
@@ -1054,16 +1042,6 @@ body {
 }
 
 /* Prevent horizontal overflow on narrow mobile viewports */
-html,
-body {
-  overflow-x: hidden;
-}
-
-html,
-body {
-  touch-action: pan-y;
-  overflow-x: hidden;
-}
 
 .card-surface,
 .exercise-row,
