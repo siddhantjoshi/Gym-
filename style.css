@@ -80,9 +80,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-[hidden] {
-  display: none !important;
-}
 
 html,
 body {
@@ -1064,4 +1061,8 @@ body {
   .session-grid {
     gap: 6px;
   }
+}
+
+[hidden] {
+  display: none !important;
 }
