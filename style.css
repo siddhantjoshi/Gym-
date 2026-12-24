@@ -1059,6 +1059,12 @@ body {
   overflow-x: hidden;
 }
 
+html,
+body {
+  touch-action: pan-y;
+  overflow-x: hidden;
+}
+
 .card-surface,
 .exercise-row,
 .metric-field,
