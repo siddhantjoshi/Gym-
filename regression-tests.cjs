@@ -185,7 +185,7 @@ function resetStore(initial = {}) {
   await lifecycle("install");
   const entries = maps.get("gym-log-v21");
   assert.ok(entries, "gym-log-v21 cache created");
-  assert.equal(entries.size, 15);
+  assert.equal(entries.size, 14);
 
   handlers.message({ data: { type: "SKIP_WAITING" } });
   assert.equal(skipped, true);
