@@ -12,8 +12,8 @@ const SHELL_ASSETS = [
   "./js/charts.js",
   "./js/export.js",
   "./js/app.js",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icon-150.svg",
+  "./icon-180.png"
 ];
 
 self.addEventListener("install", event => {
