@@ -80,6 +80,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -100,30 +104,6 @@ body {
   gap: 14px;
 }
 
-.update-banner {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.update-banner button {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 0;
-  border-radius: 8px;
-  padding: 4px 12px;
-  font-weight: 600;
-}
 
 .app-header {
   display: flex;

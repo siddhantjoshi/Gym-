@@ -611,19 +611,21 @@ function renderSummary(mode = "current") {
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
-    const showUpdate = worker => {
-      const banner = $("#update-banner"), btn = $("#update-refresh");
-      if (!banner || !btn) return;
-      banner.hidden = false;
+    const showReload = worker => {
+      const btn = $("#summary-reload");
+      if (!btn) return;
+      btn.hidden = false;
       btn.onclick = () => worker.postMessage({ type: "SKIP_WAITING" });
     };
 
-    if (reg.waiting) showUpdate(reg.waiting);
+    if (reg.waiting) showReload(reg.waiting);
     reg.addEventListener("updatefound", () => {
       const installing = reg.installing;
       if (!installing) return;
       installing.addEventListener("statechange", () => {
-        if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate(installing);
+        if (installing.state === "installed" && navigator.serviceWorker.controller) {
+          showReload(installing);
+        }
       });
     });
 
@@ -634,7 +636,10 @@ function registerServiceWorker() {
 
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!refreshing) { refreshing = true; window.location.reload(); }
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
     });
   }).catch(() => { });
 }
