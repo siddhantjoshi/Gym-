@@ -1,4 +1,4 @@
-name: Deploy Gym Log to GitHub Pages
+name: Test and Deploy Gym Log
 
 on:
   push:
@@ -29,13 +29,32 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run regression tests
+      - name: 1. Code-level regression checks
         run: node regression-tests.cjs
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: 2. UI-level E2E & visual checks
+        run: node e2e-check.mjs
+
+      - name: Upload visual test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-screenshots
+          path: test-artifacts/
+          retention-days: 7
+
+      - name: Clean test artifacts before deploy
+        run: rm -rf test-artifacts node_modules
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."

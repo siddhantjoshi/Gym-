@@ -1052,3 +1052,52 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+/* Prevent horizontal overflow on narrow mobile viewports */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.card-surface,
+.exercise-row,
+.metric-field,
+.metric-input-wrap,
+.set-row>* {
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .app-shell {
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .card-surface {
+    padding: 12px 10px;
+  }
+
+  .set-header-row,
+  .set-row {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 34px;
+    gap: 6px;
+  }
+
+  .set-action-btn {
+    width: 34px;
+    height: 36px;
+  }
+
+  .bar-weight-readout {
+    min-width: 48px;
+    font-size: 11px;
+  }
+
+  .bar-step-btn {
+    width: 28px;
+    height: 30px;
+  }
+
+  .session-grid {
+    gap: 6px;
+  }
+}
