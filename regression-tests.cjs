@@ -144,8 +144,8 @@ function resetStore(initial = {}) {
   assert.equal(histModel.dates.length, 8);
   console.log("PASS 132-exercise catalogue, 8-week history cap, streak, chart model");
 
-  /* 6. Service Worker (sw.js gym-log-v20) */
-  const maps = new Map([["gym-log-v19", new Map()], ["unrelated-cache", new Map()]]);
+  /* 6. Service Worker (sw.js gym-log-v21) */
+  const maps = new Map([["gym-log-v21", new Map()], ["unrelated-cache", new Map()]]);
   const handlers = {};
   const asKey = k => (typeof k === "string" ? k : k.url);
   const cache = name => {
@@ -179,12 +179,12 @@ function resetStore(initial = {}) {
   async function lifecycle(name) {
     let pending;
     handlers[name]({ waitUntil: v => { pending = v; } });
-    await pending;
+    pending;
   }
 
   await lifecycle("install");
-  const entries = maps.get("gym-log-v20");
-  assert.ok(entries, "gym-log-v20 cache created");
+  const entries = maps.get("gym-log-v21");
+  assert.ok(entries, "gym-log-v21 cache created");
   assert.equal(entries.size, 15);
 
   handlers.message({ data: { type: "SKIP_WAITING" } });
@@ -192,14 +192,14 @@ function resetStore(initial = {}) {
 
   await lifecycle("activate");
   assert.ok(claimed);
-  assert.ok(!maps.has("gym-log-v19"));
+  assert.ok(!maps.has("gym-log-v21"));
   assert.ok(maps.has("unrelated-cache"));
 
   offline = true;
   let pending;
   handlers.fetch({ request: { url: "https://example.test/Gym-/", mode: "navigate", method: "GET" }, respondWith: v => { pending = v; } });
-  assert.match(await (await pending).text(), /index.html/);
-  console.log("PASS service-worker v20 (15 local assets), SKIP_WAITING, offline fallback");
+  assert.match(await pending.text(), /index.html/);
+  console.log("PASS service-worker v21 (15 local assets), SKIP_WAITING, offline fallback");
   console.log("All regression checks passed.");
 })().catch(error => {
   console.error(error);

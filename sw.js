@@ -1,11 +1,10 @@
-const SHELL_CACHE = "gym-log-v20";
+const SHELL_CACHE = "gym-log-v21";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./manifest.json",
   "./exercises.json",
-  "./vendor/bootstrap.min.css",
   "./js/utils.js",
   "./js/storage.js",
   "./js/catalogue.js",

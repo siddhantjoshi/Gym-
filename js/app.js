@@ -477,7 +477,11 @@ function renderWeek() {
     let btn = strip.children[i];
     if (!btn) {
       btn = Object.assign(element("button", "week-day"), { type: "button" });
-      btn.append(element("span", "day-short", DAY_SHORT[i]), element("span", "day-med", DAY_MED[i]));
+      const shortSpan = element("span", "day-short", DAY_SHORT[i]);
+      const medSpan = element("span", "day-med", DAY_MED[i]);
+      shortSpan.setAttribute("aria-hidden", "true");
+      medSpan.setAttribute("aria-hidden", "true");
+      btn.append(shortSpan, medSpan);
       btn.addEventListener("click", () => { selectedDate = date; renderDay(); });
       strip.append(btn);
     }
